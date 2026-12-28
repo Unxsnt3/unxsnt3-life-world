@@ -1,9 +1,9 @@
 {
-  "version": "1.1.0",
+  "version": "2.0.0",
   "game_url": "https://raw.githubusercontent.com/Unxsnt3/unxsnt3-life-world/main/game.html",
-  "game_sha256": "e69f1dd9d324b34d03306916bf1b3e3afc3ce5dcc77c8dd821ce6869f871fa9e",
+  "game_sha256": "acbb364e9f548d5963518fd720f35a293778fad6d1c713a5548cbc88183ff5da",
   "exe_version": "",
   "exe_url": "",
   "exe_sha256": "",
-  "notes": "v1.1: vehicle drives on real roads, street-level view, delivery box arrow + route line, auto-update."
+  "notes": "v2.0: cartoon city game, no API required. Drive Lockport streets, delivery box arrow+minimap, stores/homes/gas/bank, NPC traffic and people, pet, flashlight, day/night. Satellite optional toggle."
 }
