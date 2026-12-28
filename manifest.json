@@ -1,9 +1,9 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "game_url": "https://raw.githubusercontent.com/Unxsnt3/unxsnt3-life-world/main/game.html",
-  "game_sha256": "acbb364e9f548d5963518fd720f35a293778fad6d1c713a5548cbc88183ff5da",
+  "game_sha256": "84553b9d3bd38b2edc26160826bc21a86cd2e127e683b36bdc7cba70a1445ce4",
   "exe_version": "",
   "exe_url": "",
   "exe_sha256": "",
-  "notes": "v2.0: cartoon city game, no API required. Drive Lockport streets, delivery box arrow+minimap, stores/homes/gas/bank, NPC traffic and people, pet, flashlight, day/night. Satellite optional toggle."
+  "notes": "v2.1: REAL Lockport street layout (OpenStreetMap geometry baked offline, no API). Willow St is in south Lockport, East Ave runs NE from Main St - 1.24 km apart, like real life. Real Market/Main/Chestnut/Transit/Davison, Erie Canal, Locks 34&35, Tops/Walmart/PetSmart/Library at real locations. Cartoon driving, delivery box, stores/homes/gas/bank, NPC traffic on real roads, pet, flashlight, day/night."
 }
