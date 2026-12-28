@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "game_url": "https://raw.githubusercontent.com/Unxsnt3/unxsnt3-life-world/main/game.html",
+  "game_sha256": "e69f1dd9d324b34d03306916bf1b3e3afc3ce5dcc77c8dd821ce6869f871fa9e",
+  "exe_version": "",
+  "exe_url": "",
+  "exe_sha256": "",
+  "notes": "v1.1: vehicle drives on real roads, street-level view, delivery box arrow + route line, auto-update."
+}
