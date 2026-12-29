@@ -109,7 +109,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 <canvas id="homeCv" width="560" height="300"></canvas>
 <button id="homeSleep">😴 Sleep / rest</button><button id="homeSave">💾 Save game</button><button id="homeTV">📺 TV mini-game</button><button class="leave" id="homeLeave">Leave (Esc)</button></div></div>
 <div id="start"><div class="card">
-<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.4</h2>
+<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.5</h2>
 <p>Real street layout (Willow St is south, East Ave is northeast —<br>where they really are). Follow the <b>📦 delivery arrow</b>, earn cash,<br>visit stores &amp; homes, keep your tank full. Cars stay on roads,<br>driveways &amp; parking lots — no grass. Blue GPS line shows the way.<br>Out of gas? Press <b>📱 Phone → AAA</b>. Mini-games, parks, movie<br>theater, gas cards &amp; your home interior inside. No API.</p>
 <p><b>W A S D / Arrows</b> drive &nbsp;·&nbsp; <b>Space</b> handbrake &nbsp;·&nbsp; <b>E</b> enter / talk<br>
 <b>G</b> get out / get in car &nbsp;·&nbsp; <b>V</b> 📷 camera (chase close / street 3D / top) &nbsp;·&nbsp; <b>1–5</b> vehicle &nbsp;·&nbsp; <b>F</b> flashlight &nbsp;·&nbsp; <b>P</b> cat &nbsp;·&nbsp; <b>T</b> 📱 phone / AAA<br>
@@ -375,7 +375,8 @@ const P={x:DATA.spawn[0],y:DATA.spawn[1],a:0,vx:0,vy:0,speed:0,walk:false,veh:sa
 const dog={x:P.x-40,y:P.y+30,a:0,phase:0,stuckT:0,lastX:0,lastY:0,riding:false}; // the cat (legacy name)
 let job=null,toastT=0,inside=null,playing=false,dayT=0.32,satMode=false;
 let phoneOpen=false;
-const AAA={mode:null,t:0,cost:0,phase:'',truck:null,pts:[],wp:0,phaseT:0};
+const AAA={mode:null,t:0,cost:0,phase:'',truck:null,pts:[],wp:0,phaseT:0,progT:0,lastWp:-1,routeLen:0,towA:0};
+function aaaBusy(){return AAA.phase==='hook'||AAA.phase==='towing';}
 const CAM={mode:0,names:['Chase cam','Street 3D','Top cam'],z:2.0,rot:0,tilt:0.82};
 let camZ=2.0,camRot=0,camTilt=0.82,resumeT=0,wedgedT=0;
 const AAA_GAS_COST=35,AAA_TOW_COST=50,AAA_GAS_WAIT=8,AAA_TOW_WAIT=10;
@@ -641,6 +642,7 @@ function nearestPOI(){
 }
 function jobNear(){return !!job&&Math.hypot(job.x-P.x,job.y-P.y)<80;}
 function deliverJob(){
+  if(aaaBusy()){toast("🚛 AAA has your car — delivery after the tow");return false;}
   if(!jobNear()){toast("📦 Drive to the gold box first — follow the GPS");return false;}
   if(!P.walk&&Math.abs(P.speed)>60){toast("📦 Slow down to hand off the package");return false;}
   P.cash+=job.pay;ding();
@@ -648,6 +650,7 @@ function deliverJob(){
   persist();newJob(false);return true;
 }
 function tryEnter(){
+  if(aaaBusy()){toast(aaaStatus());return;}
   if(jobNear()){deliverJob();return;}   // manual confirm only — never auto
   if(P.walk&&Math.hypot(P.x-carX,P.y-carY)<70){P.walk=false;toast("🚗 Driving the "+VEHICLES[P.veh].name);return;}
   if(!P.walk&&Math.abs(P.speed)>30){toast("Slow down to enter");return;}
@@ -970,7 +973,8 @@ function updatePhone(){
   const d=document.getElementById('phDeliver');
   d.textContent=near?"📦 Confirm delivery · +$"+job.pay
                     :"📦 Confirm delivery (drive to the box first)";
-  d.disabled=!near;
+  d.disabled=!near||aaaBusy();
+  if(aaaBusy())d.textContent='📦 Delivery paused — AAA towing';
   const pc=document.getElementById('phCard');
   pc.textContent='🎟️ Use a gas card — +'+GAS_CARD_VALUE+'% tank (you have '+
     P.gasCards+')';
@@ -1003,8 +1007,33 @@ function routeBetween(x1,y1,x2,y2){
   const path=[];let cur=end,guard=0;
   while(cur>=0&&guard++<10000){path.push({x:GNODES[cur].x,y:GNODES[cur].y});cur=prev[cur];}
   path.reverse();
-  return[{x:x1,y:y1},{x:a.q.x,y:a.q.y},...path,{x:b.q.x,y:b.q.y},{x:x2,y:y2}];
+  return cleanRoute([{x:x1,y:y1},{x:a.q.x,y:a.q.y},...path,{x:b.q.x,y:b.q.y},{x:x2,y:y2}]);
 }
+/* Drop duplicate points and A-B-A spikes (graph fragments can send the
+   route out to a node and straight back) so waypoint progress is clean. */
+function cleanRoute(pts){
+  let out=[];
+  for(const p of pts){
+    const last=out[out.length-1];
+    if(!last||Math.hypot(p.x-last.x,p.y-last.y)>9)out.push({x:p.x,y:p.y});
+  }
+  if(pts.length&&out.length){
+    const end=pts[pts.length-1],last=out[out.length-1];
+    if(Math.hypot(end.x-last.x,end.y-last.y)>1)out.push({x:end.x,y:end.y});
+  }
+  for(let changed=true;changed;){
+    changed=false;
+    for(let i=1;i+1<out.length;i++){
+      const a=out[i-1],b=out[i],c=out[i+1];
+      if(Math.hypot(c.x-a.x,c.y-a.y)<26&&
+         Math.hypot(b.x-a.x,b.y-a.y)>40){out.splice(i,1);changed=true;break;}
+    }
+  }
+  return out.length>1?out:pts;
+}
+function routeLen(pts){let L=0;
+  for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+  return L;}
 function aaaStatus(){
   if(!AAA.mode)return"";
   const d=AAA.truck?Math.hypot(AAA.truck.x-P.x,AAA.truck.y-P.y):0;
@@ -1025,10 +1054,10 @@ function callAAA(mode){
     const t=Math.random(),x=sg.x1+(sg.x2-sg.x1)*t,y=sg.y1+(sg.y2-sg.y1)*t;
     const d=Math.hypot(x-P.x,y-P.y),score=Math.abs(d-780)+Math.random()*60;
     if(d>420&&score<best){best=score;sx=x;sy=y;}}
-  AAA.mode=mode;AAA.cost=cost;AAA.phase='coming';AAA.phaseT=0;AAA.wp=0;
-  AAA.truck={x:sx,y:sy,a:Math.atan2(P.y-sy,P.x-sx),speed:275};
+  AAA.mode=mode;AAA.cost=cost;AAA.phase='coming';AAA.phaseT=0;AAA.wp=0;AAA.progT=0;AAA.lastWp=-1;AAA.routeLen=0;
+  AAA.truck={x:sx,y:sy,a:Math.atan2(P.y-sy,P.x-sx),speed:335};
   AAA.pts=routeBetween(sx,sy,P.x,P.y);
-  AAA.t=Math.max(4,Math.hypot(sx-P.x,sy-P.y)/275);
+  AAA.t=Math.max(4,Math.hypot(sx-P.x,sy-P.y)/335);
   closePhone();persist();
   toast("📱 AAA called — red tow truck is driving to you · $"+cost);
 }
@@ -1046,19 +1075,62 @@ function completeAAA(){
     AAA.truck.x+Math.cos(AAA.truck.a)*900,AAA.truck.y+Math.sin(AAA.truck.a)*900);
   AAA.pts=away;AAA.wp=0;persist();
 }
+function placeAtGulf(g){
+  if(!g)return;
+  const a=AAA.towA||0;   // keep tow heading: no camera whip on arrival
+  let placed=false;
+  outer:for(let r=0;r<=90;r+=15)for(let k=0;k<16;k++){
+    const x=g.x+Math.cos(k/16*6.283)*r,y=g.y+Math.sin(k/16*6.283)*r;
+    if(carFits(x,y,a)){P.x=x;P.y=y;P.a=a;placed=true;break outer;}}
+  if(!placed){const ns=nearestSeg(g.x,g.y);P.x=ns.q.x;P.y=ns.q.y;P.a=a;}
+  carX=P.x;carY=P.y;carA=P.a;
+}
 function updateAAA(dt){
   if(!AAA.mode||!AAA.truck)return;
   const tr=AAA.truck;AAA.phaseT+=dt;
+  /* Exact route-following: the truck's POSITION moves along the route
+     polyline segment by segment, so waypoint progress can never orbit
+     or loop (v2.4 steered like a car with a ~115-unit turning radius
+     chasing a 44-unit capture radius — miss a corner and it spun
+     around Walnut/Juniper forever). Heading is visual smoothing only;
+     speed eases for sharp corners / heading changes. */
   const follow=(pts,sp)=>{
-    while(AAA.wp<pts.length&&Math.hypot(pts[AAA.wp].x-tr.x,pts[AAA.wp].y-tr.y)<Math.max(34,sp*0.16))AAA.wp++;
     if(AAA.wp>=pts.length)return true;
-    const wp=pts[AAA.wp],want=Math.atan2(wp.y-tr.y,wp.x-tr.x);
-    let da=want-tr.a;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
-    tr.a+=Math.max(-2.4*dt,Math.min(2.4*dt,da));
-    const step=Math.min(sp*dt,Math.hypot(wp.x-tr.x,wp.y-tr.y));
-    tr.x+=Math.cos(tr.a)*step;tr.y+=Math.sin(tr.a)*step;
-    return Math.hypot(wp.x-tr.x,wp.y-tr.y)<30&&AAA.wp>=pts.length-1;
+    let eff=sp;
+    const wp0=pts[AAA.wp];
+    const want0=Math.atan2(wp0.y-tr.y,wp0.x-tr.x);
+    let da0=want0-tr.a;while(da0>Math.PI)da0-=Math.PI*2;while(da0<-Math.PI)da0+=Math.PI*2;
+    if(Math.abs(da0)>1.2)eff=Math.min(eff,125);
+    else if(Math.abs(da0)>0.6)eff=Math.min(eff,185);
+    if(AAA.wp+1<pts.length&&Math.hypot(wp0.x-tr.x,wp0.y-tr.y)<170){
+      const a1=Math.atan2(wp0.y-tr.y,wp0.x-tr.x);
+      const a2=Math.atan2(pts[AAA.wp+1].y-wp0.y,pts[AAA.wp+1].x-wp0.x);
+      let turn=a2-a1;while(turn>Math.PI)turn-=Math.PI*2;while(turn<-Math.PI)turn+=Math.PI*2;
+      if(Math.abs(turn)>0.9)eff=Math.min(eff,150);
+    }
+    let budget=eff*dt;
+    while(budget>0&&AAA.wp<pts.length){
+      const wp=pts[AAA.wp],dx=wp.x-tr.x,dy=wp.y-tr.y,d=Math.hypot(dx,dy);
+      if(d<2){AAA.wp++;continue;}
+      const want=Math.atan2(dy,dx);
+      let da=want-tr.a;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+      tr.a+=Math.max(-3.4*dt,Math.min(3.4*dt,da));
+      const step=Math.min(budget,d);
+      tr.x+=dx/d*step;tr.y+=dy/d*step;budget-=step;
+      if(step>=d-0.01){tr.x=wp.x;tr.y=wp.y;AAA.wp++;}
+    }
+    return AAA.wp>=pts.length;
   };
+  /* waypoint-progress watchdog: no progress for 7s = skip/teleport to
+     the waypoint instead of circling it */
+  if(AAA.wp!==AAA.lastWp){AAA.lastWp=AAA.wp;AAA.progT=0;}
+  else AAA.progT+=dt;
+  if(AAA.progT>7&&(AAA.phase==='coming'||AAA.phase==='towing')&&
+     AAA.wp<AAA.pts.length){
+    tr.x=AAA.pts[AAA.wp].x;tr.y=AAA.pts[AAA.wp].y;AAA.wp++;
+    AAA.lastWp=AAA.wp;AAA.progT=0;
+    toast('🚛 AAA truck rerouted — almost there');
+  }
   if(AAA.phase==='coming'){
     // re-aim final approach at the player (they may have walked)
     AAA.pts[AAA.pts.length-1]={x:P.x-Math.cos(P.a)*58,y:P.y-Math.sin(P.a)*58};
@@ -1066,7 +1138,7 @@ function updateAAA(dt){
     AAA.t=Math.max(1,d/tr.speed);
     if(AAA.phaseT>26&&d>180){ // route rescue: truck re-dispatches nearby, never loops forever
       const ns=nearestSeg(P.x-Math.cos(P.a)*230,P.y-Math.sin(P.a)*230);
-      tr.x=ns.q.x;tr.y=ns.q.y;AAA.pts=routeBetween(tr.x,tr.y,P.x,P.y);AAA.wp=0;AAA.phaseT=0;
+      tr.x=ns.q.x;tr.y=ns.q.y;AAA.pts=routeBetween(tr.x,tr.y,P.x,P.y);AAA.wp=0;AAA.phaseT=0;AAA.progT=0;AAA.lastWp=-1;
       toast('🚛 AAA truck rerouted — almost there');}
     if(d<92||follow(AAA.pts,tr.speed)){AAA.phase='hook';AAA.phaseT=0;
       tr.a=Math.atan2(P.y-tr.y,P.x-tr.x);
@@ -1075,23 +1147,30 @@ function updateAAA(dt){
     if(AAA.phaseT>2.2){
       if(AAA.mode==='gas')completeAAA();
       else{const g=pois.find(p=>p.kind==='gas');
-        AAA.phase='towing';AAA.phaseT=0;AAA.wp=0;
+        AAA.phase='towing';AAA.phaseT=0;AAA.wp=0;AAA.progT=0;AAA.lastWp=-1;
+        AAA.towA=tr.a;
         AAA.pts=g?routeBetween(tr.x,tr.y,g.x,g.y):[{x:tr.x,y:tr.y}];
+        AAA.routeLen=routeLen(AAA.pts);
         toast("🚛 Hooked — towing you to the Gulf");}
     }
   }else if(AAA.phase==='towing'){
-    const done=follow(AAA.pts,Math.min(950,Math.max(235,tr.speed)));
-    // your car trails behind the truck on the hook
-    P.x=tr.x-Math.cos(tr.a)*66;P.y=tr.y-Math.sin(tr.a)*66;P.a=tr.a;P.speed=0;
+    const done=follow(AAA.pts,Math.min(950,Math.max(260,tr.speed)));
+    /* your car trails on the hook behind a SMOOTHED heading — no spin,
+       and the chase camera follows the same smoothed heading */
+    let daT=tr.a-AAA.towA;
+    while(daT>Math.PI)daT-=Math.PI*2;while(daT<-Math.PI)daT+=Math.PI*2;
+    AAA.towA+=Math.max(-1.05*dt,Math.min(1.05*dt,daT));
+    P.x=tr.x-Math.cos(AAA.towA)*66;P.y=tr.y-Math.sin(AAA.towA)*66;
+    P.a=AAA.towA;P.speed=0;P.steer=0;wedgedT=0;
     carX=P.x;carY=P.y;carA=P.a;
     const g=pois.find(p=>p.kind==='gas');
-    if(AAA.phaseT>40&&g){const ns=nearestSeg(g.x,g.y);tr.x=ns.q.x;tr.y=ns.q.y;AAA.phaseT=0;}
-    if(done||(g&&Math.hypot(tr.x-g.x,tr.y-g.y)<95)){
-      if(g){let placed=false;
-        outer:for(let r=0;r<=90;r+=15)for(let k=0;k<16;k++){
-          const x=g.x+Math.cos(k/16*6.283)*r,y=g.y+Math.sin(k/16*6.283)*r;
-          if(carFits(x,y,0)){P.x=x;P.y=y;P.a=0;placed=true;break outer;}}
-        if(!placed){const ns=nearestSeg(g.x,g.y);P.x=ns.q.x;P.y=ns.q.y;P.a=0;}}
+    /* hard deadline scaled to the route: if anything ever stalls the
+       tow, finish it at the Gulf instead of looping (v2.4's rescue
+       teleported the truck but left wp aimed at the old waypoint) */
+    const deadline=Math.max(22,AAA.routeLen/140+12);
+    if(done||(g&&Math.hypot(tr.x-g.x,tr.y-g.y)<95)||AAA.phaseT>deadline){
+      if(g){const ns=nearestSeg(g.x,g.y);tr.x=ns.q.x;tr.y=ns.q.y;
+        placeAtGulf(g);}
       completeAAA();
     }
   }else if(AAA.phase==='leaving'){
@@ -1144,7 +1223,8 @@ function update(dt){
   dayT=(dayT+dt/300)%1;
   updateAAA(dt);
   const inp=input();
-  if(P.walk){
+  if(aaaBusy()){P.speed=0;P.steer=0;wedgedT=0;}
+  else if(P.walk){
     const sp=inp.brake?235:150;let mx=inp.moveX||0,my=inp.moveY||0;
     if(keys.KeyW||keys.ArrowUp||touch.up)my-=1;
     if(keys.KeyS||keys.ArrowDown||touch.down)my+=1;
@@ -1277,7 +1357,7 @@ function update(dt){
   }
   // delivery: arriving does nothing by itself — manual confirm only
   if(job){job.t+=dt;
-    if(jobNear()&&!job.arrived){job.arrived=true;
+    if(jobNear()&&!job.arrived&&!aaaBusy()){job.arrived=true;
       toast("📦 You're here — press E / A or 📱 Phone to confirm delivery");}
     if(!jobNear())job.arrived=false;
   }
@@ -1441,16 +1521,17 @@ function draw(){
   /* 3D-ish cameras: 0 chase close behind car (world rotates, car points up,
      auto-zoom in for turns/slow, out at speed) · 1 street 3D tilt north-up
      · 2 top-down. Smooth zoom/rotation/tilt every frame. */
-  const turning=Math.abs(P.steer)>0.25||Math.abs(P.speed)<90;
-  const targetZ=CAM.mode===0?(P.walk?2.15:turning?2.3:1.72)
+  const towing=aaaBusy();
+  const turning=!towing&&(Math.abs(P.steer)>0.25||Math.abs(P.speed)<90);
+  const targetZ=CAM.mode===0?(P.walk?2.15:towing?1.85:turning?2.3:1.72)
                :CAM.mode===1?1.95:1.22;
-  const targetRot=CAM.mode===0?(-P.a-Math.PI/2):0;
+  const targetRot=CAM.mode===0?(-(towing?AAA.towA:P.a)-Math.PI/2):0;
   const targetTilt=CAM.mode===0?0.82:CAM.mode===1?0.74:1;
   CAMZ+=(targetZ-CAMZ)*0.06;camTilt+=(targetTilt-camTilt)*0.06;
   let dr=targetRot-camRot;
   while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;
-  camRot+=dr*(CAM.mode===0?0.085:0.12);
-  const look=CAM.mode===0?120:Math.min(90,Math.abs(P.speed)*0.22);
+  camRot+=dr*(CAM.mode===0?(towing?0.03:0.085):0.12);
+  const look=CAM.mode===0?(towing?80:120):Math.min(90,Math.abs(P.speed)*0.22);
   const camX=P.x+Math.cos(P.a)*look*(P.walk?0.25:1);
   const camY=P.y+Math.sin(P.a)*look*(P.walk?0.25:1);
   const viewR=Math.hypot(W,H)/(2*CAMZ)+140;
@@ -1721,7 +1802,10 @@ function updateHUD(){
     (P.gas<=0?"<b style='color:#fca5a5'>⛽ OUT OF GAS — 📱 Phone → AAA</b><br>":"");
   document.getElementById('bPhone').className=P.gas<=12?"aaaAlert":"";
   if(phoneOpen)updatePhone();
-  if(job){
+  if(job&&aaaBusy()){
+    document.getElementById('job').innerHTML=
+      aaaStatus()+"<br><span class='gps'>📦 delivery paused until the tow ends</span>";
+  }else if(job){
     const d=Math.hypot(job.x-P.x,job.y-P.y);
     // next GPS waypoint a little way ahead on the route
     let wp={x:job.x,y:job.y},wpDist=d,turnTxt="";
@@ -1759,7 +1843,9 @@ function updateHUD(){
   document.getElementById('street').textContent="📍 "+(ns.dist<46?ns.name:"near "+ns.name)+", Lockport NY";
   document.getElementById('speed').innerHTML=P.walk?"🚶":Math.round(Math.abs(P.speed)*0.22)+" <small>mph</small>";
   const p=nearestPOI(),pr=document.getElementById('prompt');
-  if(playing&&!inside&&!phoneOpen&&P.gas<=0&&!P.walk&&Math.abs(P.speed)<=5){
+  if(playing&&aaaBusy()){
+    pr.textContent=aaaStatus();pr.style.display='block';
+  }else if(playing&&!inside&&!phoneOpen&&P.gas<=0&&!P.walk&&Math.abs(P.speed)<=5){
     pr.textContent="⛽ Out of gas — 📱 Phone (T / View) → Call AAA";
     pr.style.display='block';
   }else if(playing&&!inside&&!phoneOpen&&jobNear()&&(P.walk||Math.abs(P.speed)<=60)){
@@ -1791,7 +1877,7 @@ function frame(t){
     if(playing){const st=document.getElementById('start');
       if(st.style.display!=='none')st.style.display='none'; // never bounce back
       resumeT+=dt;if(resumeT>1.5){resumeT=0;saveResume();}}
-    if(playing&&job&&(performance.now()-GPS.calcT>1600||
+    if(playing&&job&&!aaaBusy()&&(performance.now()-GPS.calcT>1600||
        Math.hypot(P.x-GPS.calcX,P.y-GPS.calcY)>110))computeRoute();
     if(playing&&!anyOverlay())update(dt);
     if(MINI.open)updateMini(dt);
@@ -1815,6 +1901,6 @@ try{const _r=JSON.parse(sessionStorage.getItem('lifeworld24resume')||'null');
   }}catch(e){}
 if(location.search.includes('play'))setTimeout(()=>document.getElementById('play').click(),60);
 /* test hook for headless verification */
-window.__LW={P,PAD,GPS,AAA,CAM,cycleCamera,unstuckCar,wedged:()=>wedgedT,dog,catTeleport,aaaStatus,updateAAA,routeBetween,saveResume,MINI,MOVIE,HOMEIN,callAAA,deliverJob,jobNear,carFits,openPhone,closePhone,phoneOpen:()=>phoneOpen,buyGasCard,redeemGasCard,startMini,miniAction,closeMini,openMovie,closeMovie,openHome,closeHome,homeSleep,parkAt,tryEnter,toggleWalk,poiList:pois,pollPad,input,allowedAt,constrainCar,computeRoute,newJob,job:()=>job,start:()=>document.getElementById('play').click(),
+window.__LW={P,PAD,GPS,AAA,CAM,aaaBusy,camRot:()=>camRot,cycleCamera,unstuckCar,wedged:()=>wedgedT,dog,catTeleport,aaaStatus,updateAAA,routeBetween,saveResume,MINI,MOVIE,HOMEIN,callAAA,deliverJob,jobNear,carFits,openPhone,closePhone,phoneOpen:()=>phoneOpen,buyGasCard,redeemGasCard,startMini,miniAction,closeMini,openMovie,closeMovie,openHome,closeHome,homeSleep,parkAt,tryEnter,toggleWalk,poiList:pois,pollPad,input,allowedAt,constrainCar,computeRoute,newJob,job:()=>job,start:()=>document.getElementById('play').click(),
   buildings:buildings.length,pois:pois.length,npcs:npcs.length,roads:ROADS.length,segs:SEGS.length,streetAt:(x,y)=>nearestStreet(x,y),spawn:DATA.spawn,teleport:(x,y)=>{P.x=x;P.y=y;}};
 </script></body></html>

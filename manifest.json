@@ -1,9 +1,9 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "game_url": "https://raw.githubusercontent.com/Unxsnt3/unxsnt3-life-world/main/game.html",
-  "game_sha256": "0c6261142d270d05af09ede7a4e860bc732715ac4f6fea2d5d81ae3f9f514314",
+  "game_sha256": "33dda5b19bc080a06e6ba97e56f2d9e526f9371ffade7b5d2c371cce21752751",
   "exe_version": "",
   "exe_url": "",
   "exe_sha256": "",
-  "notes": "v2.4: Start-screen bounce fixed (Back/history trap, reload auto-resume where you were, frame error recovery). 3D cameras: Chase close behind car auto-zoom turns (default), Street 3D tilt, Top; V / Xbox Menu / button. AAA red tow/gas truck visibly drives real streets to you, hooks up, tows car to Gulf / pours gas, status+minimap, route rescue never loops. Stuck CAR: visible Reset/Unstuck button + U + Xbox D-pad Down + phone, reset to nearest road free, anti-wedge nose-turn + rock-out reverse boost, wedged prompt. Hard roads/driveways/parking only. Easier turns, softer throttle/brake curves+smoothing. Cat never stuck (rides at speed, teleports if left/stuck)."
+  "notes": "v2.5: AAA tow loop fixed. Truck now follows the exact street route segment by segment (waypoint progress guaranteed, no more orbiting/spinning around Walnut/Juniper/Harrison), route cleaning, waypoint-progress watchdog + tow deadline that finishes at the Gulf, smoothed tow heading so car + chase camera stay stable (no rotating camera, no arrival whip), delivery prompt/GPS/car-stuck toast paused while hooked/towing, truck a bit quicker."
 }
