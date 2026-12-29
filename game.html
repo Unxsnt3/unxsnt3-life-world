@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>UNXSNT3 LIFE WORLD — v2.1 Real Lockport</title>
+<title>UNXSNT3 LIFE WORLD — v2.2 Real Lockport</title>
 <style>
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font-family:"Segoe UI",system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #game{position:fixed;inset:0;display:block}
@@ -12,12 +12,16 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 .bar i{display:block;height:100%;border-radius:6px}
 #gasfill{background:linear-gradient(90deg,#ff9f2e,#ffd94d)}
 #energyfill{background:linear-gradient(90deg,#37d67a,#b6ff5e)}
-#job{top:10px;left:50%;transform:translateX(-50%);background:rgba(10,18,38,.78);border:2px solid #ffd94d;border-radius:999px;padding:8px 18px;font-size:17px;font-weight:700;white-space:nowrap}
+#job{top:10px;left:50%;transform:translateX(-50%);background:rgba(10,18,38,.82);border:2px solid #ffd94d;border-radius:20px;padding:8px 18px;font-size:16px;font-weight:700;white-space:normal;text-align:center;max-width:min(92vw,620px);pointer-events:auto;cursor:pointer;line-height:1.35}
+#job .gps{color:#7dd3fc;font-size:15px}
 #job .arrow{display:inline-block;color:#ffd94d;font-size:20px}
 #street{bottom:12px;left:50%;transform:translateX(-50%);background:rgba(10,18,38,.65);border-radius:999px;padding:5px 16px;font-size:15px;font-weight:600;white-space:nowrap}
+#pad{bottom:12px;left:12px;background:rgba(10,18,38,.72);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;white-space:nowrap}
+#pad.ok{border-color:#37d67a;color:#b6ff5e}
+#pad.wait{border-color:#ffd94d;color:#ffd94d}
 #speed{bottom:12px;right:14px;font-size:30px;font-weight:800;background:rgba(10,18,38,.65);border-radius:14px;padding:4px 14px}
 #speed small{font-size:13px;font-weight:600}
-#minimap{position:fixed;top:10px;right:10px;z-index:5;border:3px solid rgba(255,255,255,.6);border-radius:14px;background:#2e7d4f;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#minimap{cursor:pointer;position:fixed;top:10px;right:10px;z-index:5;border:3px solid rgba(255,255,255,.6);border-radius:14px;background:#2e7d4f;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #prompt{bottom:64px;left:50%;transform:translateX(-50%);background:#ffd94d;color:#14213d;text-shadow:none;font-weight:800;font-size:17px;border-radius:999px;padding:9px 20px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #toast{top:64px;left:50%;transform:translateX(-50%);background:rgba(20,90,40,.88);border-radius:12px;padding:9px 18px;font-size:16px;font-weight:700;display:none;white-space:nowrap}
 .btns{position:fixed;z-index:6;top:186px;right:10px;display:flex;flex-direction:column;gap:6px}
@@ -50,6 +54,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 <div class="hud" id="prompt"></div>
 <div class="hud" id="street"></div>
 <div class="hud" id="speed"></div>
+<div class="hud wait" id="pad">🎮 Controller: press any button</div>
 <div class="btns">
 <button id="bSat" title="Optional satellite ground (needs internet)">🛰 Satellite</button>
 <button id="bPet">🐶 Pet</button>
@@ -62,16 +67,17 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 <div id="inside"><div class="card"><h2 id="inTitle"></h2><p id="inText"></p>
 <button id="inAction"></button><button class="leave" id="inLeave">Leave (Esc)</button></div></div>
 <div id="start"><div class="card">
-<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.1</h2>
-<p>Real street layout (Willow St is south, East Ave is northeast —<br>where they really are). Follow the <b>📦 delivery arrow</b>, earn cash,<br>visit stores &amp; homes, keep your tank full. No API. Just play.</p>
+<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.2</h2>
+<p>Real street layout (Willow St is south, East Ave is northeast —<br>where they really are). Follow the <b>📦 delivery arrow</b>, earn cash,<br>visit stores &amp; homes, keep your tank full. Cars stay on roads,<br>driveways &amp; parking lots. Blue GPS line shows the way. No API.</p>
 <p><b>W A S D / Arrows</b> drive &nbsp;·&nbsp; <b>Space</b> handbrake &nbsp;·&nbsp; <b>E</b> enter / talk<br>
 <b>G</b> get out &amp; walk &nbsp;·&nbsp; <b>1–5</b> vehicle &nbsp;·&nbsp; <b>F</b> flashlight &nbsp;·&nbsp; <b>P</b> pet<br>
-Xbox controller + touch work too.</p>
+<b>🎮 Xbox:</b> left stick steer · <b>RT</b> gas · <b>LT</b> brake/reverse · <b>A</b> enter/start · <b>B</b> back/handbrake · <b>Y</b> walk · <b>X</b> flashlight · <b>LB/RB</b> vehicle</p>
+<p id="padStart" style="font-weight:800;color:#ffd94d">🎮 Controller: press any button on it</p>
 <button id="play">▶ PLAY</button>
 </div></div>
 <script>
 "use strict";
-/* ============ UNXSNT3 LIFE WORLD v2.1 — cartoon game on REAL Lockport street geometry (OpenStreetMap, baked offline, zero API) ============ */
+/* ============ UNXSNT3 LIFE WORLD v2.2 — cartoon game on REAL Lockport street geometry (OpenStreetMap, baked offline, zero API) ============ */
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 const mm=document.getElementById('minimap'),mmx=mm.getContext('2d');
 let W=0,H=0,DPR=1;
@@ -111,6 +117,138 @@ const buildings=DATA.buildings.map(b=>({x:b[0],y:b[1],w:b[2],h:b[3],kind:b[4],na
 const pois=DATA.pois.map(p=>({x:p[0],y:p[1],kind:p[2],name:p[3]}));
 const trees=DATA.trees.map(t=>({x:t[0],y:t[1],r:t[2]}));
 const parked=DATA.parked.map(c=>({x:c[0],y:c[1],a:c[2],color:c[3]}));
+/* ---- ROAD SURFACE: cars only on roads / driveways / parking lots ---- */
+function segClosest(px,py,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,L2=dx*dx+dy*dy||1;
+  let t=((px-s.x1)*dx+(py-s.y1)*dy)/L2;t=Math.max(0,Math.min(1,t));
+  const cx=s.x1+t*dx,cy=s.y1+t*dy;
+  return{x:cx,y:cy,t,dist:Math.hypot(px-cx,py-cy)};}
+const DRIVEWAYS=[];
+function addDriveway(x,y,half){
+  let best=null,bq=null;
+  for(const sg of SEGS){const q=segClosest(x,y,sg);
+    if(!best||q.dist<best){best=q.dist;bq=q;}}
+  if(bq&&best>8&&best<150)
+    DRIVEWAYS.push({x1:bq.x,y1:bq.y,x2:x,y2:y,half,len:best,name:"Driveway",cls:0});
+}
+for(const p of pois)addDriveway(p.x,p.y,17);
+for(const b of buildings)addDriveway(b.x+b.w/2,b.y+b.h+8,13);
+const PARKING=pois.filter(p=>p.kind!=='house')
+  .map(p=>({x:p.x-78,y:p.y-58,w:156,h:116}));
+const SURF=[];
+for(const sg of SEGS)SURF.push({x1:sg.x1,y1:sg.y1,x2:sg.x2,y2:sg.y2,
+  half:ROADW[sg.cls]/2+5,len:sg.len,name:sg.name,cls:sg.cls});
+for(const d of DRIVEWAYS)SURF.push(d);
+const SURF_CELL=170,surfGrid=new Map();
+SURF.forEach((sg,i)=>{
+  const x0=Math.floor((Math.min(sg.x1,sg.x2)-70)/SURF_CELL),
+        x1=Math.floor((Math.max(sg.x1,sg.x2)+70)/SURF_CELL),
+        y0=Math.floor((Math.min(sg.y1,sg.y2)-70)/SURF_CELL),
+        y1=Math.floor((Math.max(sg.y1,sg.y2)+70)/SURF_CELL);
+  for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
+    const k=cx+","+cy;if(!surfGrid.has(k))surfGrid.set(k,[]);
+    surfGrid.get(k).push(i);}
+});
+function allowedAt(x,y){
+  let bestExcess=1e9,bx=x,by=y;
+  const consider=(excess,cx,cy)=>{if(excess<bestExcess){
+    bestExcess=excess;bx=cx;by=cy;}};
+  const cell=surfGrid.get(Math.floor(x/SURF_CELL)+","+Math.floor(y/SURF_CELL));
+  const list=cell?cell.map(i=>SURF[i]):SURF;   // far off-grid: brute force
+  for(const sg of list){const q=segClosest(x,y,sg);
+    if(q.dist<=sg.half)consider(q.dist-sg.half,x,y);
+    else{const f=sg.half/Math.max(0.001,q.dist);
+      consider(q.dist-sg.half,q.x+(x-q.x)*f,q.y+(y-q.y)*f);}}
+  for(const r of PARKING){
+    const cx=Math.max(r.x,Math.min(r.x+r.w,x)),
+          cy=Math.max(r.y,Math.min(r.y+r.h,y));
+    const d=Math.hypot(x-cx,y-cy);
+    consider(d-2,cx,cy);
+  }
+  return{ok:bestExcess<=0,x:bx,y:by,excess:bestExcess};
+}
+function constrainCar(nx,ny,ox,oy){
+  let q=allowedAt(nx,ny);
+  if(q.ok)return{x:nx,y:ny,hit:false};
+  if(allowedAt(nx,oy).ok)return{x:nx,y:oy,hit:true};   // slide along curb
+  if(allowedAt(ox,ny).ok)return{x:ox,y:ny,hit:true};
+  return{x:q.x,y:q.y,hit:true};                        // project to edge
+}
+/* ---- GPS: Dijkstra over the real road graph ---- */
+const GNODES=[],GADJ=[],gKey=new Map();
+function gNode(x,y){const k=Math.round(x)+","+Math.round(y);
+  let i=gKey.get(k);
+  if(i===undefined){i=GNODES.length;gKey.set(k,i);
+    GNODES.push({x,y});GADJ.push([]);}
+  return i;}
+function gEdge(a,b,w){if(a===b)return;
+  GADJ[a].push({to:b,w});GADJ[b].push({to:a,w});}
+for(const sg of SEGS)gEdge(gNode(sg.x1,sg.y1),gNode(sg.x2,sg.y2),
+  Math.max(1,sg.len));
+// bridge small gaps between road fragments (simplified OSM geometry)
+{
+  const cell=36,grid=new Map();
+  GNODES.forEach((n,i)=>{const k=Math.floor(n.x/cell)+","+Math.floor(n.y/cell);
+    if(!grid.has(k))grid.set(k,[]);grid.get(k).push(i);});
+  GNODES.forEach((n,i)=>{
+    for(let cx=-1;cx<=1;cx++)for(let cy=-1;cy<=1;cy++){
+      const l=grid.get((Math.floor(n.x/cell)+cx)+","+(Math.floor(n.y/cell)+cy))||[];
+      for(const j of l){if(j<=i)continue;
+        const d=Math.hypot(GNODES[j].x-n.x,GNODES[j].y-n.y);
+        if(d>0&&d<38)gEdge(i,j,d);}
+    }});
+}
+const GPS={on:true,pts:[],dist:0,calcX:0,calcY:0,calcT:0};
+function nearestSeg(x,y){let best=null,bq=null;
+  for(const sg of SEGS){const q=segClosest(x,y,sg);
+    if(!bq||q.dist<bq.dist){bq=q;best=sg;}}
+  return{seg:best,q:bq};}
+function computeRoute(){
+  GPS.pts=[];GPS.dist=0;
+  if(!job)return;
+  const a=nearestSeg(P.x,P.y),b=nearestSeg(job.x,job.y);
+  const startA=gNode(a.seg.x1,a.seg.y1),startB=gNode(a.seg.x2,a.seg.y2);
+  const goalA=gNode(b.seg.x1,b.seg.y1),goalB=gNode(b.seg.x2,b.seg.y2);
+  const dist=new Float64Array(GNODES.length).fill(Infinity);
+  const prev=new Int32Array(GNODES.length).fill(-1);
+  const done=new Uint8Array(GNODES.length);
+  dist[startA]=Math.hypot(a.q.x-a.seg.x1,a.q.y-a.seg.y1);
+  dist[startB]=Math.hypot(a.q.x-a.seg.x2,a.q.y-a.seg.y2);
+  // simple binary heap
+  const heap=[[dist[startA],startA],[dist[startB],startB]];
+  const push=(d,i)=>{heap.push([d,i]);let c=heap.length-1;
+    while(c>0){const par=(c-1)>>1;if(heap[par][0]<=heap[c][0])break;
+      [heap[par],heap[c]]=[heap[c],heap[par]];c=par;}};
+  const pop=()=>{const top=heap[0],last=heap.pop();
+    if(heap.length){heap[0]=last;let c=0;
+      for(;;){let l=c*2+1,r=l+1,m=c;
+        if(l<heap.length&&heap[l][0]<heap[m][0])m=l;
+        if(r<heap.length&&heap[r][0]<heap[m][0])m=r;
+        if(m===c)break;[heap[m],heap[c]]=[heap[c],heap[m]];c=m;}}
+    return top;};
+  while(heap.length){
+    const[d,i]=pop();if(done[i])continue;done[i]=1;
+    if(i===goalA||i===goalB){/* keep going: other goal may be shorter */}
+    for(const e of GADJ[i]){const nd=d+e.w;
+      if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]=i;push(nd,e.to);}}
+  }
+  const endA=dist[goalA]+Math.hypot(b.q.x-b.seg.x1,b.q.y-b.seg.y1);
+  const endB=dist[goalB]+Math.hypot(b.q.x-b.seg.x2,b.q.y-b.seg.y2);
+  let end=endA<=endB?goalA:goalB,total=Math.min(endA,endB);
+  if(!isFinite(total)){GPS.pts=[{x:P.x,y:P.y},{x:job.x,y:job.y}];
+    GPS.dist=Math.hypot(job.x-P.x,job.y-P.y);return;}
+  const path=[];let cur=end,guard=0;
+  while(cur>=0&&guard++<10000){path.push(GNODES[cur]);cur=prev[cur];}
+  path.reverse();
+  GPS.pts=[{x:P.x,y:P.y},{x:a.q.x,y:a.q.y},...path,
+           {x:b.q.x,y:b.q.y},{x:job.x,y:job.y}];
+  GPS.dist=total+Math.hypot(P.x-a.q.x,P.y-a.q.y)
+                +Math.hypot(job.x-b.q.x,job.y-b.q.y);
+  GPS.calcX=P.x;GPS.calcY=P.y;GPS.calcT=performance.now();
+}
+function fmtDist(units){const m=units/SCALE;
+  return m>800?(m/1609).toFixed(1)+" mi":Math.round(m*3.28)+" ft";}
+function toggleGPS(){GPS.on=!GPS.on;
+  toast(GPS.on?"🧭 GPS route on":"🧭 GPS route off");}
 function segDist(px,py,s){const dx=s.x2-s.x1,dy=s.y2-s.y1,L2=dx*dx+dy*dy||1;
   let t=((px-s.x1)*dx+(py-s.y1)*dy)/L2;t=Math.max(0,Math.min(1,t));
   return Math.hypot(px-(s.x1+t*dx),py-(s.y1+t*dy));}
@@ -141,15 +279,22 @@ let job=null,toastT=0,inside=null,playing=false,dayT=0.32,satMode=false;
 function persist(){localStorage.setItem('lifeworld21',JSON.stringify({cash:P.cash,savings:P.savings,gas:Math.round(P.gas),veh:P.veh,pet:P.pet}));}
 
 function newJob(bonus){
-  let tx,ty,label;
-  for(let tries=0;tries<40;tries++){
-    if(Math.random()<0.7){const p=pois[Math.floor(Math.random()*pois.length)];tx=p.x;ty=p.y;label=p.name;}
+  // closer jobs: ~450-900 m away, on/near a real road, GPS-routed
+  let tx=P.x+300,ty=P.y,label="Lockport",bestScore=1e9;
+  for(let tries=0;tries<90;tries++){
+    let cx,cy,cl;
+    if(Math.random()<0.75){const p=pois[Math.floor(Math.random()*pois.length)];
+      cx=p.x;cy=p.y;cl=p.name;}
     else{const s=SEGS[Math.floor(Math.random()*SEGS.length)];
-      tx=(s.x1+s.x2)/2;ty=(s.y1+s.y2)/2;label=s.name||"Lockport";}
-    if(Math.hypot(tx-P.x,ty-P.y)>620)break;
+      cx=(s.x1+s.x2)/2;cy=(s.y1+s.y2)/2;cl=s.name||"Lockport";}
+    const d=Math.hypot(cx-P.x,cy-P.y);
+    if(d<250||d>760)continue;
+    const score=Math.abs(d-430)+Math.random()*90;   // prefer ~430 units
+    if(score<bestScore){bestScore=score;tx=cx;ty=cy;label=cl;}
   }
   const d=Math.hypot(tx-P.x,ty-P.y);
-  job={x:tx,y:ty,label,pay:Math.round((22+d/38)*(bonus?1.6:1)),t:0};
+  job={x:tx,y:ty,label,pay:Math.round((20+d/26)*(bonus?1.6:1)),t:0};
+  computeRoute();
 }
 newJob(false);
 
@@ -182,6 +327,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyF'){P.light=!P.light;toast(P.light?"🔦 Flashlight on":"🔦 Flashlight off");}
   if(e.code==='KeyP')togglePet();
   if(e.code==='KeyM')toggleMute();
+  if(e.code==='KeyR')toggleGPS();
   if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=5)setVehicle(n-1);}
 });
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -193,22 +339,103 @@ document.querySelectorAll('.touch button').forEach(b=>{
   b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off);
   b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off);
 });
-function input(){
-  let up=keys.KeyW||keys.ArrowUp||touch.up,down=keys.KeyS||keys.ArrowDown||touch.down,
-      left=keys.KeyA||keys.ArrowLeft||touch.left,right=keys.KeyD||keys.ArrowRight||touch.right,
-      brake=keys.Space;
-  const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
-  if(gp){
-    const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
-    if(ax<-0.25)left=true;if(ax>0.25)right=true;if(ay<-0.25)up=true;if(ay>0.25)down=true;
-    if(gp.buttons[7]&&gp.buttons[7].value>0.15)up=true;      // RT gas
-    if(gp.buttons[6]&&gp.buttons[6].value>0.15)down=true;    // LT brake/reverse
-    if(gp.buttons[0]&&gp.buttons[0].pressed&&!input._a){input._a=true;if(playing&&!inside)tryEnter();}
-    if(!(gp.buttons[0]&&gp.buttons[0].pressed))input._a=false;
-    if(gp.buttons[3]&&gp.buttons[3].pressed&&!input._y){input._y=true;toggleWalk();}
-    if(!(gp.buttons[3]&&gp.buttons[3].pressed))input._y=false;
+/* ---- Xbox / standard gamepad: polled EVERY frame in EVERY state ----
+   Chromium hides a pad until a button is pressed on the focused page,
+   so we poll on the start screen too, show status, and let A start. */
+const PAD={idx:-1,id:"",seen:false,prev:[],state:{steer:0,throttle:0,brakeAmt:0,
+  moveX:0,moveY:0,up:false,down:false,left:false,right:false,brake:false}};
+function padDead(v,dz){const a=Math.abs(v||0);if(a<dz)return 0;
+  return Math.sign(v)*Math.min(1,(a-dz)/(1-dz));}
+function padName(id){return /xbox|xinput|045e/i.test(id||"")?"Xbox controller":"Controller";}
+function padStatus(){
+  const el=document.getElementById('pad'),st=document.getElementById('padStart');
+  let txt,cls;
+  if(PAD.idx<0){txt="🎮 Controller: press any button";cls="hud wait";}
+  else if(!PAD.seen){txt="🎮 "+padName(PAD.id)+" connected — press A";cls="hud wait";}
+  else{txt="🎮 "+padName(PAD.id)+" ready";cls="hud ok";}
+  if(el&&el.textContent!==txt){el.textContent=txt;el.className=cls;}
+  if(st&&st.textContent!==txt)st.textContent=txt;
+}
+function padFind(){
+  let pads=[];
+  try{pads=navigator.getGamepads?[...navigator.getGamepads()]:[];}catch(e){pads=[];}
+  const live=pads.filter(g=>g&&g.connected);
+  if(!live.length)return null;
+  // keep the pad we already know; else prefer standard mapping / Xbox
+  return live.find(g=>g.index===PAD.idx)
+      || live.find(g=>g.mapping==="standard"&&/xbox|xinput|045e/i.test(g.id||""))
+      || live.find(g=>g.mapping==="standard")
+      || live[0];
+}
+addEventListener('gamepadconnected',e=>{
+  PAD.idx=e.gamepad.index;PAD.id=e.gamepad.id||"";padStatus();
+  toast("🎮 "+padName(PAD.id)+" connected — press A");
+  try{const a=e.gamepad.vibrationActuator;
+    if(a&&a.playEffect)a.playEffect('dual-rumble',
+      {duration:180,strongMagnitude:0.6,weakMagnitude:0.6});}catch(err){}
+});
+addEventListener('gamepaddisconnected',e=>{
+  if(e.gamepad.index===PAD.idx){PAD.idx=-1;PAD.seen=false;PAD.prev=[];}
+  padStatus();toast("🎮 Controller disconnected");
+});
+// click anywhere = give the game window focus so the pad is heard
+addEventListener('pointerdown',()=>{try{window.focus();}catch(e){}});
+function padButton(i,gp){const b=gp.buttons[i];return !!(b&&(b.pressed||b.value>0.5));}
+function pollPad(){
+  const gp=padFind(),S=PAD.state;
+  S.steer=0;S.throttle=0;S.brakeAmt=0;S.moveX=0;S.moveY=0;
+  S.up=S.down=S.left=S.right=S.brake=false;
+  if(!gp){
+    if(PAD.idx>=0){PAD.idx=-1;PAD.seen=false;PAD.prev=[];padStatus();}
+    return S;
   }
-  return{up,down,left,right,brake};
+  if(gp.index!==PAD.idx){PAD.idx=gp.index;PAD.id=gp.id||"";PAD.prev=[];padStatus();}
+  const btn=i=>padButton(i,gp);
+  const edge=i=>btn(i)&&!PAD.prev[i];
+  if(gp.buttons.some(b=>b&&(b.pressed||b.value>0.5))){
+    if(!PAD.seen){PAD.seen=true;padStatus();}
+  }
+  // analog: left stick (deadzone+rescale), triggers as analog pedals
+  const sx=padDead(gp.axes[0],0.16),sy=padDead(gp.axes[1],0.16);
+  const rt=padDead(gp.buttons[7]?gp.buttons[7].value:0,0.06);
+  const lt=padDead(gp.buttons[6]?gp.buttons[6].value:0,0.06);
+  S.steer=sx;S.moveX=sx;S.moveY=sy;
+  S.throttle=Math.max(rt,Math.max(0,-sy));
+  S.brakeAmt=Math.max(lt,Math.max(0,sy));
+  S.left=sx<-0.3||btn(14);S.right=sx>0.3||btn(15);          // stick + D-pad
+  S.up=S.throttle>0.25||btn(12);S.down=S.brakeAmt>0.25||btn(13);
+  S.brake=btn(1);                                            // B = handbrake (held)
+  // edge actions (work on start screen + inside menus too)
+  if(edge(0)||edge(9)){                                      // A / Start
+    if(!playing)document.getElementById('play').click();
+    else if(inside)document.getElementById('inAction').click();
+    else tryEnter();
+  }
+  if(edge(1)&&inside)closeInside();                          // B = back
+  if(playing&&!inside){
+    if(edge(3))toggleWalk();                                 // Y
+    if(edge(2)){P.light=!P.light;                            // X
+      toast(P.light?"🔦 Flashlight on":"🔦 Flashlight off");}
+    if(edge(4))setVehicle((P.veh+VEHICLES.length-1)%VEHICLES.length); // LB
+    if(edge(5))setVehicle((P.veh+1)%VEHICLES.length);        // RB
+    if(edge(8))toggleMute();                                 // Back/View
+    if(edge(10))togglePet();                                 // left stick click
+    if(edge(11))toggleGPS();                                 // right stick click
+  }
+  PAD.prev=gp.buttons.map(b=>!!(b&&(b.pressed||b.value>0.5)));
+  return S;
+}
+setInterval(()=>{if(document.hidden)pollPad();},250); // rAF-throttle fallback
+function input(){
+  const S=PAD.state;
+  return{
+    up:!!(keys.KeyW||keys.ArrowUp||touch.up||S.up),
+    down:!!(keys.KeyS||keys.ArrowDown||touch.down||S.down),
+    left:!!(keys.KeyA||keys.ArrowLeft||touch.left||S.left),
+    right:!!(keys.KeyD||keys.ArrowRight||touch.right||S.right),
+    brake:!!(keys.Space||S.brake),
+    steer:S.steer,throttle:S.throttle,brakeAmt:S.brakeAmt,
+    moveX:S.moveX,moveY:S.moveY};
 }
 
 /* ---- audio (tiny synth, starts on Play) ---- */
@@ -287,6 +514,8 @@ document.getElementById('inAction').onclick=()=>{
   persist();closeInside();
 };
 document.getElementById('bPet').onclick=togglePet;
+document.getElementById('minimap').onclick=toggleGPS;
+document.getElementById('job').onclick=toggleGPS;
 document.getElementById('bLight').onclick=()=>{P.light=!P.light;toast(P.light?"🔦 Flashlight on":"🔦 Flashlight off");};
 document.getElementById('bMute').onclick=toggleMute;
 document.getElementById('bRadio').onclick=()=>window.open('https://music.youtube.com','_blank');
@@ -317,27 +546,39 @@ function update(dt){
   dayT=(dayT+dt/300)%1;
   const inp=input();
   if(P.walk){
-    const sp=inp.brake?235:150;let mx=0,my=0;
-    if(inp.up)my-=1;if(inp.down)my+=1;if(inp.left)mx-=1;if(inp.right)mx+=1;
-    if(mx||my){const l=Math.hypot(mx,my);P.a=Math.atan2(my,mx);
+    const sp=inp.brake?235:150;let mx=inp.moveX||0,my=inp.moveY||0;
+    if(keys.KeyW||keys.ArrowUp||touch.up)my-=1;
+    if(keys.KeyS||keys.ArrowDown||touch.down)my+=1;
+    if(keys.KeyA||keys.ArrowLeft||touch.left)mx-=1;
+    if(keys.KeyD||keys.ArrowRight||touch.right)mx+=1;
+    if(mx||my){const l=Math.max(1,Math.hypot(mx,my));P.a=Math.atan2(my,mx);
       let nx=P.x+mx/l*sp*dt,ny=P.y+my/l*sp*dt;
       const c=collide(nx,ny,9);P.x=c.x;P.y=c.y;}
     P.speed=0;
   }else{
     const v=VEHICLES[P.veh];
     const gasOk=P.gas>0;
-    if(inp.up&&gasOk)P.speed+=v.accel*dt*(P.speed<0?2.2:1);
-    else if(inp.down)P.speed-=(P.speed>10?340:v.accel*0.55)*dt;
+    const thr=Math.max(inp.throttle||0,(keys.KeyW||keys.ArrowUp||touch.up)?1:0);
+    const brk=Math.max(inp.brakeAmt||0,(keys.KeyS||keys.ArrowDown||touch.down)?1:0);
+    if(thr>0&&gasOk)P.speed+=v.accel*thr*dt*(P.speed<0?2.2:1);
+    else if(brk>0)P.speed-=(P.speed>10?340:v.accel*0.55)*brk*dt;
     else P.speed-=P.speed*0.55*dt;                       // engine drag
     if(inp.brake)P.speed-=P.speed*2.6*dt;                 // handbrake
     P.speed=Math.max(-120,Math.min(v.top,P.speed));
     if(!gasOk&&P.speed>55)P.speed=Math.max(55,P.speed-160*dt);
-    const steer=(inp.left?-1:0)+(inp.right?1:0);
+    let steer=inp.steer||0;
+    if(keys.KeyA||keys.ArrowLeft||touch.left)steer-=1;
+    if(keys.KeyD||keys.ArrowRight||touch.right)steer+=1;
+    steer=Math.max(-1,Math.min(1,steer));
     if(steer&&Math.abs(P.speed)>4)
       P.a+=steer*dt*2.05*Math.min(1,Math.abs(P.speed)/130)*Math.sign(P.speed)*(inp.brake?1.5:1);
     let nx=P.x+Math.cos(P.a)*P.speed*dt,ny=P.y+Math.sin(P.a)*P.speed*dt;
+    const rc=constrainCar(nx,ny,P.x,P.y);      // roads/driveways/parking only
+    nx=rc.x;ny=rc.y;
+    if(rc.hit)P.speed*=Math.exp(-1.1*dt);       // gentle curb scrape, keeps rolling
     const c=collide(nx,ny,11);
-    if(c.hit){if(Math.abs(P.speed)>150)toast("💥 Careful!");P.speed*=0.35;}
+    if(c.hit){if(Math.abs(P.speed)>150)toast("💥 Careful!");P.speed*=0.35;
+      const rc2=constrainCar(c.x,c.y,P.x,P.y);c.x=rc2.x;c.y=rc2.y;}
     P.x=c.x;P.y=c.y;carX=P.x;carY=P.y;carA=P.a;
     if(Math.abs(P.speed)>5)P.gas=Math.max(0,P.gas-Math.abs(P.speed)*dt*0.0045);
     if(P.gas===0&&Math.abs(P.speed)>60)toast("⛽ Out of gas! Limp to the Gulf on East Ave");
@@ -514,6 +755,17 @@ function draw(){
     }
   }
   ctx.setLineDash([]);
+  // GPS route line over the real streets
+  if(GPS.on&&job&&GPS.pts.length>1){
+    const trace=()=>{ctx.beginPath();
+      ctx.moveTo(GPS.pts[0].x,GPS.pts[0].y);
+      for(let i=1;i<GPS.pts.length;i++)ctx.lineTo(GPS.pts[i].x,GPS.pts[i].y);};
+    ctx.lineCap="round";ctx.lineJoin="round";
+    trace();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=11;ctx.stroke();
+    trace();ctx.strokeStyle="#0ea5e9";ctx.lineWidth=7;
+    ctx.setLineDash([20,14]);ctx.lineDashOffset=-performance.now()/28;ctx.stroke();
+    ctx.setLineDash([]);
+  }
   // street name labels along real roads
   ctx.font="bold 14px 'Segoe UI',sans-serif";ctx.textAlign="center";
   const labeled=new Set();
@@ -683,27 +935,55 @@ function updateHUD(){
     "⚡ Energy "+Math.round(P.energy)+"%<div class='bar'><i id='energyfill' style='width:"+P.energy+"%'></i></div>";
   if(job){
     const d=Math.hypot(job.x-P.x,job.y-P.y);
-    const ang=Math.atan2(job.y-P.y,job.x-P.x);
+    // next GPS waypoint a little way ahead on the route
+    let wp={x:job.x,y:job.y},wpDist=d,turnTxt="";
+    if(GPS.pts.length>1){
+      let acc=0;
+      for(let i=1;i<GPS.pts.length;i++){
+        acc+=Math.hypot(GPS.pts[i].x-GPS.pts[i-1].x,GPS.pts[i].y-GPS.pts[i-1].y);
+        if(acc>70){wp=GPS.pts[i];wpDist=acc;
+          if(i+1<GPS.pts.length){
+            const a1=Math.atan2(wp.y-P.y,wp.x-P.x);
+            const a2=Math.atan2(GPS.pts[i+1].y-wp.y,GPS.pts[i+1].x-wp.x);
+            let da=a2-a1;
+            while(da>Math.PI)da-=Math.PI*2;
+            while(da<-Math.PI)da+=Math.PI*2;
+            turnTxt=Math.abs(da)<0.45?"⬆ straight"
+                   :da>0?"➡ turn right":"⬅ turn left";
+          }
+          break;}
+      }
+    }
+    const ang=Math.atan2(wp.y-P.y,wp.x-P.x);
     const deg=Math.round(ang*180/Math.PI+90);
+    const routeUnits=GPS.dist>0?GPS.dist:d;
+    const mph=Math.max(13,Math.min(32,Math.abs(P.speed)*0.22+15));
+    const etaMin=Math.max(1,Math.round((routeUnits/SCALE/1609)/mph*60));
     document.getElementById('job').innerHTML=
-      "📦 Deliver to "+job.label+" · <b>$"+job.pay+"</b> · "+
-      (d/SCALE>800?((d/SCALE)/1609).toFixed(1)+" mi":Math.round(d/SCALE*3.28)+" ft")+
-      " <span class='arrow' style='transform:rotate("+deg+"deg)'>⬆</span>";
+      "📦 Deliver to "+job.label+" · <b>$"+job.pay+"</b> · "+fmtDist(routeUnits)+
+      " <span class='arrow' style='transform:rotate("+deg+"deg)'>⬆</span><br>"+
+      "<span class='gps'>"+(GPS.on
+        ?"🧭 GPS: "+(turnTxt?turnTxt+" in "+fmtDist(wpDist):"follow the blue line")+
+         " · ETA ~"+etaMin+" min · tap map/R = GPS off"
+        :"🧭 GPS off — tap map or press R for route")+"</span>";
   }
   const ns=nearestStreet(P.x,P.y);
   document.getElementById('street').textContent="📍 "+(ns.dist<46?ns.name:"near "+ns.name)+", Lockport NY";
   document.getElementById('speed').innerHTML=P.walk?"🚶":Math.round(Math.abs(P.speed)*0.22)+" <small>mph</small>";
   const p=nearestPOI(),pr=document.getElementById('prompt');
   if(playing&&!inside&&p&&(P.walk||Math.abs(P.speed)<=30)){
-    pr.textContent="E — Enter "+p.name;pr.style.display='block';
+    pr.textContent=(PAD.seen?"A / E — Enter ":"E — Enter ")+p.name;pr.style.display='block';
   }else if(playing&&P.walk&&Math.hypot(P.x-carX,P.y-carY)<70){
-    pr.textContent="E — Get in your "+VEHICLES[P.veh].name;pr.style.display='block';
+    pr.textContent=(PAD.seen?"A / E — Get in your ":"E — Get in your ")+VEHICLES[P.veh].name;pr.style.display='block';
   }else pr.style.display='none';
 }
 /* main loop */
 let last=performance.now();
 function frame(t){
   const dt=Math.min(0.05,(t-last)/1000);last=t;
+  pollPad();                       // every frame: start screen + menus too
+  if(playing&&job&&(performance.now()-GPS.calcT>1600||
+     Math.hypot(P.x-GPS.calcX,P.y-GPS.calcY)>110))computeRoute();
   if(playing&&!inside)update(dt);
   draw();
   requestAnimationFrame(frame);
@@ -711,6 +991,6 @@ function frame(t){
 requestAnimationFrame(frame);
 if(location.search.includes('play'))setTimeout(()=>document.getElementById('play').click(),60);
 /* test hook for headless verification */
-window.__LW={P,job:()=>job,start:()=>document.getElementById('play').click(),
+window.__LW={P,PAD,GPS,pollPad,input,allowedAt,constrainCar,computeRoute,newJob,job:()=>job,start:()=>document.getElementById('play').click(),
   buildings:buildings.length,pois:pois.length,npcs:npcs.length,roads:ROADS.length,segs:SEGS.length,streetAt:(x,y)=>nearestStreet(x,y),spawn:DATA.spawn,teleport:(x,y)=>{P.x=x;P.y=y;}};
 </script></body></html>

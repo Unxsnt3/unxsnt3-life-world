@@ -1,9 +1,9 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "game_url": "https://raw.githubusercontent.com/Unxsnt3/unxsnt3-life-world/main/game.html",
-  "game_sha256": "84553b9d3bd38b2edc26160826bc21a86cd2e127e683b36bdc7cba70a1445ce4",
+  "game_sha256": "f792cccffdb39f35427cdb61ab4231de6deec6c7de16f57a04a9ff11bbed0048",
   "exe_version": "",
   "exe_url": "",
   "exe_sha256": "",
-  "notes": "v2.1: REAL Lockport street layout (OpenStreetMap geometry baked offline, no API). Willow St is in south Lockport, East Ave runs NE from Main St - 1.24 km apart, like real life. Real Market/Main/Chestnut/Transit/Davison, Erie Canal, Locks 34&35, Tops/Walmart/PetSmart/Library at real locations. Cartoon driving, delivery box, stores/homes/gas/bank, NPC traffic on real roads, pet, flashlight, day/night."
+  "notes": "v2.2: Xbox controller fixed (polled every frame incl. start screen, press-any-button prompt, HUD status, A starts, analog stick + RT/LT pedals, D-pad, LB/RB vehicle, Y walk, X flashlight). Cars stay on roads/driveways/parking lots only, slide along curbs. Delivery jobs spawn closer (~0.3-0.6 mi) with blue GPS route line on real streets, turn-by-turn arrow/distance, route distance + ETA, auto-reroute; tap minimap or press R toggles GPS."
 }
