@@ -1,9 +1,9 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "game_url": "https://raw.githubusercontent.com/Unxsnt3/unxsnt3-life-world/main/game.html",
-  "game_sha256": "f792cccffdb39f35427cdb61ab4231de6deec6c7de16f57a04a9ff11bbed0048",
+  "game_sha256": "1583a22f2e0296abefd3ed055cca776bc117fd065bc8afb05e9800cd790df7f9",
   "exe_version": "",
   "exe_url": "",
   "exe_sha256": "",
-  "notes": "v2.2: Xbox controller fixed (polled every frame incl. start screen, press-any-button prompt, HUD status, A starts, analog stick + RT/LT pedals, D-pad, LB/RB vehicle, Y walk, X flashlight). Cars stay on roads/driveways/parking lots only, slide along curbs. Delivery jobs spawn closer (~0.3-0.6 mi) with blue GPS route line on real streets, turn-by-turn arrow/distance, route distance + ETA, auto-reroute; tap minimap or press R toggles GPS."
+  "notes": "v2.3: Out of gas = coast to stop, no reverse exploit. Phone (T/View/tap): AAA gas $35/8s +40%, AAA tow $50/10s, GPS, confirm delivery, redeem gas cards. Steering retuned speed-sensitive+smoothed. Hard no-grass whole-car footprint on roads/driveways/parking (drawn asphalt), manual delivery confirm only. NEW: mini-games win cash (park frisbee, store sale-tag, gas scratch, home TV channel surf, movie popcorn catch), gas cards buy $25 in stores / inventory / redeem +50% tank, home interior on Willow St (sleep/rest/save/TV), Palace Theatre East Ave $12 ticket + live animated mini movie, real park activities (picnic+frisbee), human-like people (faces/hair/clothes/walk animation), Xbox Y get out/get in with explicit prompts."
 }

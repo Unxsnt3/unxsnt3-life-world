@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>UNXSNT3 LIFE WORLD — v2.2 Real Lockport</title>
+<title>UNXSNT3 LIFE WORLD — v2.3 Real Lockport</title>
 <style>
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font-family:"Segoe UI",system-ui,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #game{position:fixed;inset:0;display:block}
@@ -40,6 +40,28 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 #inside p{font-size:16px;line-height:1.5}
 #inside button{font-size:17px;font-weight:800;padding:11px 22px;margin:6px 4px 0;border:none;border-radius:999px;cursor:pointer;background:#2e9e5b;color:#fff;box-shadow:0 4px 0 #1c6b3c}
 #inside button.leave{background:#5b6b8c;box-shadow:0 4px 0 #39445e}
+#phone{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(8,12,28,.5)}
+#phone .card{width:min(92vw,340px);background:linear-gradient(160deg,#1f2937,#0b1220);border:4px solid #111827;outline:2px solid rgba(255,255,255,.35);border-radius:36px;padding:20px 20px 16px;text-align:center;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#phone h2{margin:0 0 2px;font-size:25px}
+#phone p{margin:4px 0 12px;font-size:14px;color:#bfe3ff;line-height:1.45}
+#phone button{display:block;width:100%;font-size:17px;font-weight:800;padding:13px 14px;margin:8px 0;border:none;border-radius:16px;cursor:pointer;background:#2563eb;color:#fff;box-shadow:0 4px 0 #1e3a8a;text-align:left}
+#phone button:active{transform:translateY(3px);box-shadow:0 1px 0 #1e3a8a}
+#phone button.aaa{background:#dc2626;box-shadow:0 4px 0 #7f1d1d}
+#phone button.tow{background:#ea580c;box-shadow:0 4px 0 #7c2d12}
+#phone button:disabled{opacity:.45;cursor:default}
+#phone button.leave{background:#5b6b8c;box-shadow:0 4px 0 #39445e;text-align:center}
+.scene{position:fixed;inset:0;z-index:16;display:none;align-items:center;justify-content:center;background:rgba(8,12,28,.62)}
+.scene .card{background:linear-gradient(160deg,#16265c,#0c1430);border:3px solid #ffd94d;border-radius:22px;padding:16px 18px;text-align:center;color:#fff;max-width:min(96vw,620px);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.scene h2{margin:0 0 4px;font-size:26px;color:#ffd94d}
+.scene p{margin:4px 0 10px;font-size:15px;color:#e8f2ff;line-height:1.45}
+.scene canvas{width:min(92vw,560px);height:auto;border-radius:14px;background:#87ceeb;display:block;margin:0 auto}
+.scene button{font-size:16px;font-weight:800;padding:11px 18px;margin:8px 4px 0;border:none;border-radius:999px;cursor:pointer;background:#2e9e5b;color:#fff;box-shadow:0 4px 0 #1c6b3c}
+.scene button.leave{background:#5b6b8c;box-shadow:0 4px 0 #39445e}
+.scene button:disabled{opacity:.45}
+#inside button.alt{background:#7c3aed;box-shadow:0 4px 0 #4c1d95}
+#inside button.card2{background:#ea580c;box-shadow:0 4px 0 #7c2d12}
+.btns button.aaaAlert{background:#dc2626!important;border-color:#ffd94d;animation:aaaPulse 1s infinite}
+@keyframes aaaPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 .touch{position:fixed;z-index:7;display:none;gap:10px}
 .touch button{width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(10,18,38,.55);color:#fff;font-size:24px;font-weight:900}
 #touchL{left:14px;bottom:70px}
@@ -56,6 +78,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 <div class="hud" id="speed"></div>
 <div class="hud wait" id="pad">🎮 Controller: press any button</div>
 <div class="btns">
+<button id="bPhone" title="Phone — AAA gas/tow, GPS, confirm delivery (T)">📱 Phone</button>
 <button id="bSat" title="Optional satellite ground (needs internet)">🛰 Satellite</button>
 <button id="bPet">🐶 Pet</button>
 <button id="bLight">🔦 Light</button>
@@ -64,20 +87,36 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 </div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="down">▼</button><button data-k="up">▲</button><button data-k="act">E</button></div>
+<div id="phone"><div class="card"><h2>📱 Phone</h2><p id="phInfo"></p>
+<button class="aaa" id="phGas">⛽ Call AAA — gas delivery</button>
+<button class="tow" id="phTow">🚛 Call AAA — tow to gas station</button>
+<button id="phCard">🎟️ Use a gas card</button>
+<button id="phDeliver">📦 Confirm delivery</button>
+<button id="phGPS">🧭 GPS route</button>
+<button class="leave" id="phClose">Close (Esc)</button></div></div>
 <div id="inside"><div class="card"><h2 id="inTitle"></h2><p id="inText"></p>
-<button id="inAction"></button><button class="leave" id="inLeave">Leave (Esc)</button></div></div>
+<button id="inAction"></button><button class="alt" id="inMini">🎮 Mini-game — win cash</button><button class="card2" id="inBuyCard">🎟️ Buy gas card — $25</button><button class="leave" id="inLeave">Leave (Esc)</button></div></div>
+<div class="scene" id="mini"><div class="card"><h2 id="miniTitle"></h2><p id="miniText"></p>
+<canvas id="miniCv" width="560" height="300"></canvas>
+<button id="miniBtn">▶ Go!</button><button class="leave" id="miniLeave">Leave (Esc)</button></div></div>
+<div class="scene" id="movie"><div class="card"><h2>🎬 Palace Theatre</h2><p id="movieText">Now showing: “Canal Street Sunset” — a mini Lockport movie.</p>
+<canvas id="movieCv" width="560" height="300"></canvas>
+<button id="moviePop">🍿 Popcorn Catch mini-game</button><button class="leave" id="movieLeave">Leave (Esc)</button></div></div>
+<div class="scene" id="homeIn"><div class="card"><h2>🏠 Your Home — Willow St</h2><p id="homeText">Couch, bed, TV, kitchen — make yourself at home.</p>
+<canvas id="homeCv" width="560" height="300"></canvas>
+<button id="homeSleep">😴 Sleep / rest</button><button id="homeSave">💾 Save game</button><button id="homeTV">📺 TV mini-game</button><button class="leave" id="homeLeave">Leave (Esc)</button></div></div>
 <div id="start"><div class="card">
-<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.2</h2>
-<p>Real street layout (Willow St is south, East Ave is northeast —<br>where they really are). Follow the <b>📦 delivery arrow</b>, earn cash,<br>visit stores &amp; homes, keep your tank full. Cars stay on roads,<br>driveways &amp; parking lots. Blue GPS line shows the way. No API.</p>
+<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.3</h2>
+<p>Real street layout (Willow St is south, East Ave is northeast —<br>where they really are). Follow the <b>📦 delivery arrow</b>, earn cash,<br>visit stores &amp; homes, keep your tank full. Cars stay on roads,<br>driveways &amp; parking lots — no grass. Blue GPS line shows the way.<br>Out of gas? Press <b>📱 Phone → AAA</b>. Mini-games, parks, movie<br>theater, gas cards &amp; your home interior inside. No API.</p>
 <p><b>W A S D / Arrows</b> drive &nbsp;·&nbsp; <b>Space</b> handbrake &nbsp;·&nbsp; <b>E</b> enter / talk<br>
-<b>G</b> get out &amp; walk &nbsp;·&nbsp; <b>1–5</b> vehicle &nbsp;·&nbsp; <b>F</b> flashlight &nbsp;·&nbsp; <b>P</b> pet<br>
-<b>🎮 Xbox:</b> left stick steer · <b>RT</b> gas · <b>LT</b> brake/reverse · <b>A</b> enter/start · <b>B</b> back/handbrake · <b>Y</b> walk · <b>X</b> flashlight · <b>LB/RB</b> vehicle</p>
+<b>G</b> get out / get in car &amp; walk to places &nbsp;·&nbsp; <b>1–5</b> vehicle &nbsp;·&nbsp; <b>F</b> flashlight &nbsp;·&nbsp; <b>P</b> pet &nbsp;·&nbsp; <b>T</b> 📱 phone / AAA<br>
+<b>🎮 Xbox:</b> left stick steer · <b>RT</b> gas · <b>LT</b> brake/reverse · <b>A</b> enter/start · <b>B</b> back/handbrake · <b>Y</b> get out / get in car · <b>A</b> enter places · <b>X</b> flashlight · <b>LB/RB</b> vehicle · <b>View</b> 📱 phone / AAA</p>
 <p id="padStart" style="font-weight:800;color:#ffd94d">🎮 Controller: press any button on it</p>
 <button id="play">▶ PLAY</button>
 </div></div>
 <script>
 "use strict";
-/* ============ UNXSNT3 LIFE WORLD v2.2 — cartoon game on REAL Lockport street geometry (OpenStreetMap, baked offline, zero API) ============ */
+/* ============ UNXSNT3 LIFE WORLD v2.3 — cartoon game on REAL Lockport street geometry (OpenStreetMap, baked offline, zero API) ============ */
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 const mm=document.getElementById('minimap'),mmx=mm.getContext('2d');
 let W=0,H=0,DPR=1;
@@ -92,7 +131,7 @@ const DATA={"names":["Gooding Street","","South Street","Lakeview Parkway","Oakh
 const WORLD_W=DATA.ww,WORLD_H=DATA.wh,WORLD=Math.max(WORLD_W,WORLD_H);
 const SCALE=0.62; // px per meter
 const ROADS=DATA.roads.map(r=>({name:DATA.names[r[0]],cls:r[1],pts:r[2]}));
-const ROADW=[21,25,31,37];
+const ROADW=[30,34,40,46];
 const SEGS=[];
 for(const r of ROADS){const p=r.pts;
   for(let i=0;i+3<p.length;i+=2)
@@ -112,9 +151,30 @@ const KINDINFO={
  warehouse:{label:"Warehouse",action:"Pick up a bonus delivery"},
  store:{label:"Store",action:"Buy a snack — $8 (+energy)"},
  house:{label:"House",action:"Knock on the door"},
+ movie:{label:"Palace Theatre",action:"🎟️ Buy ticket — $12, watch mini movie"},
+ park:{label:"Park",action:"🧺 Picnic & relax (+energy)"},
 };
 const buildings=DATA.buildings.map(b=>({x:b[0],y:b[1],w:b[2],h:b[3],kind:b[4],name:b[5],sign:b[6],roof:b[7],wall:b[8],ht:b[9]}));
 const pois=DATA.pois.map(p=>({x:p[0],y:p[1],kind:p[2],name:p[3]}));
+pois.push({x:2165,y:2365,kind:'movie',name:'🎬 Palace Theatre — East Ave'});
+/* real park shapes: walking/driving into one offers park activities */
+const PARKBOX=DATA.parks.map(pk=>{const f=pk[1];
+  let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  for(let i=0;i<f.length;i+=2){mnx=Math.min(mnx,f[i]);mxx=Math.max(mxx,f[i]);
+    mny=Math.min(mny,f[i+1]);mxy=Math.max(mxy,f[i+1]);}
+  return{name:pk[0],f,mnx,mxx,mny,mxy};});
+function parkAt(x,y){
+  for(const pk of PARKBOX){
+    if(x<pk.mnx||x>pk.mxx||y<pk.mny||y>pk.mxy)continue;
+    let inside=false;const f=pk.f;
+    for(let i=0,j=f.length-2;i<f.length;j=i,i+=2){
+      const xi=f[i],yi=f[i+1],xj=f[j],yj=f[j+1];
+      if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+    }
+    if(inside)return pk;
+  }
+  return null;
+}
 const trees=DATA.trees.map(t=>({x:t[0],y:t[1],r:t[2]}));
 const parked=DATA.parked.map(c=>({x:c[0],y:c[1],a:c[2],color:c[3]}));
 /* ---- ROAD SURFACE: cars only on roads / driveways / parking lots ---- */
@@ -130,13 +190,13 @@ function addDriveway(x,y,half){
   if(bq&&best>8&&best<150)
     DRIVEWAYS.push({x1:bq.x,y1:bq.y,x2:x,y2:y,half,len:best,name:"Driveway",cls:0});
 }
-for(const p of pois)addDriveway(p.x,p.y,17);
-for(const b of buildings)addDriveway(b.x+b.w/2,b.y+b.h+8,13);
+for(const p of pois)addDriveway(p.x,p.y,13);
+for(const b of buildings)addDriveway(b.x+b.w/2,b.y+b.h+8,11);
 const PARKING=pois.filter(p=>p.kind!=='house')
   .map(p=>({x:p.x-78,y:p.y-58,w:156,h:116}));
 const SURF=[];
 for(const sg of SEGS)SURF.push({x1:sg.x1,y1:sg.y1,x2:sg.x2,y2:sg.y2,
-  half:ROADW[sg.cls]/2+5,len:sg.len,name:sg.name,cls:sg.cls});
+  half:ROADW[sg.cls]/2+1,len:sg.len,name:sg.name,cls:sg.cls});
 for(const d of DRIVEWAYS)SURF.push(d);
 const SURF_CELL=170,surfGrid=new Map();
 SURF.forEach((sg,i)=>{
@@ -162,16 +222,50 @@ function allowedAt(x,y){
     const cx=Math.max(r.x,Math.min(r.x+r.w,x)),
           cy=Math.max(r.y,Math.min(r.y+r.h,y));
     const d=Math.hypot(x-cx,y-cy);
-    consider(d-2,cx,cy);
+    consider(d,cx,cy);
   }
   return{ok:bestExcess<=0,x:bx,y:by,excess:bestExcess};
 }
-function constrainCar(nx,ny,ox,oy){
-  let q=allowedAt(nx,ny);
-  if(q.ok)return{x:nx,y:ny,hit:false};
-  if(allowedAt(nx,oy).ok)return{x:nx,y:oy,hit:true};   // slide along curb
-  if(allowedAt(ox,ny).ok)return{x:ox,y:ny,hit:true};
-  return{x:q.x,y:q.y,hit:true};                        // project to edge
+/* building grid so the car footprint check stays fast */
+const bGrid=new Map();
+buildings.forEach((b,i)=>{
+  const x0=Math.floor(b.x/SURF_CELL),x1=Math.floor((b.x+b.w)/SURF_CELL),
+        y0=Math.floor(b.y/SURF_CELL),y1=Math.floor((b.y+b.h)/SURF_CELL);
+  for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
+    const k=cx+","+cy;if(!bGrid.has(k))bGrid.set(k,[]);
+    bGrid.get(k).push(i);}
+});
+function pointInBuilding(x,y){
+  const cell=bGrid.get(Math.floor(x/SURF_CELL)+","+Math.floor(y/SURF_CELL));
+  if(!cell)return false;
+  for(const i of cell){const b=buildings[i];
+    if(x>b.x+1&&x<b.x+b.w-1&&y>b.y+1&&y<b.y+b.h-1)return true;}
+  return false;
+}
+/* HARD no-grass: center + corners + edge midpoints of the actual car
+   must ALL be on road/driveway/parking asphalt and outside buildings. */
+function carFits(x,y,a){
+  const v=VEHICLES[P.veh],hl=v.len/2-5,hw=v.wid/2-3;
+  const ca=Math.cos(a),sa=Math.sin(a);
+  const pts=[[0,0],[hl,hw],[hl,-hw],[-hl,hw],[-hl,-hw],
+             [hl,0],[-hl,0],[0,hw],[0,-hw]];
+  for(const[dx,dy]of pts){
+    const px=x+dx*ca-dy*sa,py=y+dx*sa+dy*ca;
+    if(!allowedAt(px,py).ok||pointInBuilding(px,py))return false;
+  }
+  return true;
+}
+function constrainCar(nx,ny,ox,oy,a){
+  if(a==null)a=P.a;
+  if(carFits(nx,ny,a))return{x:nx,y:ny,hit:false};
+  // partial steps + axis slides: roll along the curb/wall, never teleport
+  for(const f of[0.75,0.5,0.25]){
+    const px=ox+(nx-ox)*f,py=oy+(ny-oy)*f;
+    if(carFits(px,py,a))return{x:px,y:py,hit:true};
+  }
+  if(carFits(nx,oy,a))return{x:nx,y:oy,hit:true};
+  if(carFits(ox,ny,a))return{x:ox,y:ny,hit:true};
+  return{x:ox,y:oy,hit:true,blocked:true};
 }
 /* ---- GPS: Dijkstra over the real road graph ---- */
 const GNODES=[],GADJ=[],gKey=new Map();
@@ -273,10 +367,20 @@ const VEHICLES=[
 const save=JSON.parse(localStorage.getItem('lifeworld21')||'{}');
 const P={x:DATA.spawn[0],y:DATA.spawn[1],a:0,vx:0,vy:0,speed:0,walk:false,veh:save.veh||0,
  cash:save.cash!=null?save.cash:60,savings:save.savings||0,gas:save.gas!=null?save.gas:82,
- energy:100,pet:!!save.pet,light:false,muted:false};
+ energy:100,pet:!!save.pet,light:false,muted:false,steer:0,outGasFlag:false,
+ gasCards:save.gasCards||0};
 const dog={x:P.x-40,y:P.y+30,a:0,phase:0};
 let job=null,toastT=0,inside=null,playing=false,dayT=0.32,satMode=false;
-function persist(){localStorage.setItem('lifeworld21',JSON.stringify({cash:P.cash,savings:P.savings,gas:Math.round(P.gas),veh:P.veh,pet:P.pet}));}
+let phoneOpen=false;
+const AAA={mode:null,t:0,cost:0};
+const AAA_GAS_COST=35,AAA_TOW_COST=50,AAA_GAS_WAIT=8,AAA_TOW_WAIT=10;
+const GAS_CARD_COST=25,GAS_CARD_VALUE=50;   // buy $25, redeem +50% tank
+const MINI={open:false,kind:'',round:0,score:0,t:0,pos:0,dir:1,bucket:280,
+  items:[],caught:0,spawnT:0,done:false,msg:''};
+const MOVIE={open:false,t:0};
+const HOMEIN={open:false,t:0};
+function anyOverlay(){return phoneOpen||!!inside||MINI.open||MOVIE.open||HOMEIN.open;}
+function persist(){localStorage.setItem('lifeworld21',JSON.stringify({cash:P.cash,savings:P.savings,gas:Math.round(P.gas),veh:P.veh,pet:P.pet,gasCards:P.gasCards}));}
 
 function newJob(bonus){
   // closer jobs: ~450-900 m away, on/near a real road, GPS-routed
@@ -297,6 +401,11 @@ function newJob(bonus){
   computeRoute();
 }
 newJob(false);
+{ // spawn exactly on a road, heading along it (never half on grass)
+  const ns=nearestSeg(P.x,P.y);
+  P.x=ns.q.x;P.y=ns.q.y;
+  P.a=Math.atan2(ns.seg.y2-ns.seg.y1,ns.seg.x2-ns.seg.x1);
+}
 
 /* ---- NPC traffic on real roads + pedestrians ---- */
 const npcs=[];
@@ -310,7 +419,7 @@ for(let n=0;n<18;n++){const o={x:0,y:0,a:0};npcPlace(o);npcs.push(o);}
 const peds=[];
 for(let n=0;n<26;n++){
   const cands=SEGS.filter(s=>s.len>70);
-  peds.push({seg:cands[Math.floor(Math.random()*cands.length)],t:Math.random(),
+  peds.push({seed:n,seg:cands[Math.floor(Math.random()*cands.length)],t:Math.random(),
     dir:Math.random()<.5?1:-1,sp:26+Math.random()*22,side:Math.random()<.5?-1:1,
     color:["#ef4444","#3b82f6","#f59e0b","#8b5cf6","#10b981","#ec4899"][n%6],phase:Math.random()*9});
 }
@@ -321,7 +430,15 @@ addEventListener('keydown',e=>{
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
   keys[e.code]=true;
   if(!playing)return;
+  if(MINI.open){if(e.code==='Escape')closeMini();
+    else if(e.code==='KeyE'||e.code==='Space')miniAction();return;}
+  if(MOVIE.open){if(e.code==='Escape'||e.code==='KeyE')closeMovie();return;}
+  if(HOMEIN.open){if(e.code==='Escape')closeHome();
+    else if(e.code==='KeyE')homeSleep();return;}
+  if(phoneOpen){if(e.code==='Escape'||e.code==='KeyT')closePhone();return;}
   if(inside){if(e.code==='Escape'||e.code==='KeyE')closeInside();return;}
+  if(e.code==='KeyT'){openPhone();return;}
+  if(e.code==='KeyC'){callAAA('gas');return;}
   if(e.code==='KeyE')tryEnter();
   if(e.code==='KeyG')toggleWalk();
   if(e.code==='KeyF'){P.light=!P.light;toast(P.light?"🔦 Flashlight on":"🔦 Flashlight off");}
@@ -408,17 +525,25 @@ function pollPad(){
   // edge actions (work on start screen + inside menus too)
   if(edge(0)||edge(9)){                                      // A / Start
     if(!playing)document.getElementById('play').click();
+    else if(MINI.open)miniAction();
+    else if(MOVIE.open)closeMovie();
+    else if(HOMEIN.open)homeSleep();
+    else if(phoneOpen)callAAA('gas');
     else if(inside)document.getElementById('inAction').click();
     else tryEnter();
   }
-  if(edge(1)&&inside)closeInside();                          // B = back
-  if(playing&&!inside){
+  if(edge(1)&&MINI.open)closeMini();                         // B = back
+  else if(edge(1)&&MOVIE.open)closeMovie();
+  else if(edge(1)&&HOMEIN.open)closeHome();
+  else if(edge(1)&&phoneOpen)closePhone();
+  else if(edge(1)&&inside)closeInside();
+  if(playing&&!anyOverlay()){
     if(edge(3))toggleWalk();                                 // Y
     if(edge(2)){P.light=!P.light;                            // X
       toast(P.light?"🔦 Flashlight on":"🔦 Flashlight off");}
     if(edge(4))setVehicle((P.veh+VEHICLES.length-1)%VEHICLES.length); // LB
     if(edge(5))setVehicle((P.veh+1)%VEHICLES.length);        // RB
-    if(edge(8))toggleMute();                                 // Back/View
+    if(edge(8))togglePhone();                                // Back/View = phone
     if(edge(10))togglePet();                                 // left stick click
     if(edge(11))toggleGPS();                                 // right stick click
   }
@@ -460,10 +585,13 @@ function toggleMute(){P.muted=!P.muted;document.getElementById('bMute').textCont
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';toastT=3.2;}
 function setVehicle(n){P.veh=n;P.walk=false;toast(VEHICLES[n].emoji+" "+VEHICLES[n].name);persist();}
 function toggleWalk(){
-  if(!P.walk){if(Math.abs(P.speed)>25){toast("Slow down first!");return;}
-    P.walk=true;P.speed=0;toast("🚶 Walking — E or G by your car to drive");}
-  else if(Math.hypot(P.x-carX,P.y-carY)<70){P.walk=false;toast("🚗 Back in the "+VEHICLES[P.veh].name);}
-  else toast("Walk back to your car first");
+  if(anyOverlay())return;
+  if(!P.walk){if(Math.abs(P.speed)>25){toast("Slow down first, then Y / G to get out");return;}
+    P.walk=true;P.speed=0;carX=P.x;carY=P.y;carA=P.a;
+    toast("🚶 Out of the car — walk to places, A / E to enter. Y / G by your car to drive");}
+  else if(Math.hypot(P.x-carX,P.y-carY)<70){P.walk=false;P.x=carX;P.y=carY;P.a=carA;
+    toast("🚗 Back in the "+VEHICLES[P.veh].name+" — RT / W to drive");}
+  else toast("🚶 Walk back to your car, then Y / G to get in");
 }
 let carX=P.x,carY=P.y,carA=P.a;
 function togglePet(){
@@ -475,14 +603,42 @@ function nearestPOI(){
   for(const p of pois){const d=Math.hypot(p.x-P.x,p.y-P.y);if(d<bd){bd=d;best=p;}}
   return best;
 }
+function jobNear(){return !!job&&Math.hypot(job.x-P.x,job.y-P.y)<80;}
+function deliverJob(){
+  if(!jobNear()){toast("📦 Drive to the gold box first — follow the GPS");return false;}
+  if(!P.walk&&Math.abs(P.speed)>60){toast("📦 Slow down to hand off the package");return false;}
+  P.cash+=job.pay;ding();
+  toast("📦 Delivered! +$"+job.pay+" — next job loaded");
+  persist();newJob(false);return true;
+}
 function tryEnter(){
+  if(jobNear()){deliverJob();return;}   // manual confirm only — never auto
   if(P.walk&&Math.hypot(P.x-carX,P.y-carY)<70){P.walk=false;toast("🚗 Driving the "+VEHICLES[P.veh].name);return;}
-  const p=nearestPOI();if(!p)return;
   if(!P.walk&&Math.abs(P.speed)>30){toast("Slow down to enter");return;}
+  const pk=parkAt(P.x,P.y);
+  const p=pk?{x:P.x,y:P.y,kind:'park',name:'🌳 '+pk.name}:nearestPOI();
+  if(!p)return;
+  if(p.kind==='home'){openHome();return;}
   inside=p;
   document.getElementById('inTitle').textContent=p.name;
   document.getElementById('inText').textContent=insideText(p);
   document.getElementById('inAction').textContent=KINDINFO[p.kind].action;
+  const miniKind={park:'park',movie:'movie',store:'store',grocery:'store',
+    gas:'gas',vape:'store',warehouse:'store'}[p.kind];
+  const mb=document.getElementById('inMini');
+  mb.style.display=miniKind?'':'none';
+  mb.textContent={park:'🎯 Frisbee Toss mini-game — win cash',
+    movie:'🍿 Popcorn Catch mini-game — win cash',
+    store:'🛒 Sale Tag Snatch mini-game — win cash ($5)',
+    gas:'🎟️ Scratch & Win mini-game — win cash ($5)'}[miniKind]||'';
+  mb.onclick=()=>startMini(miniKind);
+  const bb=document.getElementById('inBuyCard');
+  const sellsCards=['gas','grocery','store','vape'].includes(p.kind);
+  bb.style.display=sellsCards?'':'none';
+  bb.textContent='🎟️ Buy gas card — $'+GAS_CARD_COST+
+    ' (you have '+P.gasCards+')';
+  bb.onclick=()=>{buyGasCard();bb.textContent='🎟️ Buy gas card — $'+
+    GAS_CARD_COST+' (you have '+P.gasCards+')';};
   document.getElementById('inside').style.display='flex';
 }
 function insideText(p){
@@ -495,6 +651,8 @@ function insideText(p){
     vape:"Juice, pods and coils behind the counter.",
     warehouse:"The depot by Canal St always has another box that needs moving.",
     store:"A little neighborhood shop. Smells like pizza.",
+    movie:"Palace Theatre on East Ave. Ticket $12 — mini movie + popcorn game.",
+    park:"Real Lockport park. Picnic, frisbee, fresh air.",
     house:"A quiet Lockport home. Somebody might answer."}[p.kind]||"";
 }
 function closeInside(){inside=null;document.getElementById('inside').style.display='none';}
@@ -510,9 +668,326 @@ document.getElementById('inAction').onclick=()=>{
   else if(k==='bank'){if(P.cash>=50){P.cash-=50;P.savings+=50;toast("🏦 $50 moved to savings");}else toast("🏦 Need $50 cash to deposit");}
   else if(k==='vape'){if(pay(12))toast("💨 Juice bought");}
   else if(k==='warehouse'){newJob(true);toast("📦 Bonus delivery loaded — follow the arrow!");}
+  else if(k==='park'){P.energy=Math.min(100,P.energy+35);
+    toast("🧺 Picnic done — energy "+Math.round(P.energy)+"%");}
+  else if(k==='movie'){closeInside();openMovie();persist();return;}
   else if(k==='house'){toast(Math.random()<0.5?"👋 Neighbor: \"Nice day in Lockport!\"":"🚪 Nobody home.");}
   persist();closeInside();
 };
+/* ---- 🎟️ gas cards: buy in stores, keep in inventory, redeem for gas ---- */
+function buyGasCard(){
+  if(P.cash<GAS_CARD_COST){toast("💸 Need $"+GAS_CARD_COST+" for a gas card");return false;}
+  P.cash-=GAS_CARD_COST;P.gasCards++;persist();ding();
+  toast("🎟️ Gas card bought — you have "+P.gasCards+
+        ". Redeem in 📱 Phone for +"+GAS_CARD_VALUE+"% tank");
+  return true;
+}
+function redeemGasCard(){
+  if(P.gasCards<=0){toast("🎟️ No gas cards — buy one at a store/gas station");return false;}
+  if(P.gas>95){toast("⛽ Tank already full — save the card");return false;}
+  P.gasCards--;P.gas=Math.min(100,P.gas+GAS_CARD_VALUE);
+  P.outGasFlag=false;persist();ding();
+  toast("🎟️ Gas card redeemed — tank "+Math.round(P.gas)+"% ("+
+        P.gasCards+" cards left)");
+  if(phoneOpen)updatePhone();
+  return true;
+}
+/* ---- 🎮 mini-games: win money at park / store / gas / movie / home TV ---- */
+const MINI_INFO={
+ park:{title:'🎯 Frisbee Toss',fee:0,speed:0.85,
+   text:'Press A / E / tap when the frisbee is in the gold zone. 3 throws — win up to $90!'},
+ store:{title:'🛒 Sale Tag Snatch',fee:5,speed:1.35,
+   text:'$5 to play. Snatch the sale tag in the gold zone. 3 tries — win up to $90!'},
+ gas:{title:'🎟️ Scratch & Win',fee:5,speed:1.15,
+   text:'$5 scratch card. Stop in the gold zone. 3 scratches — win up to $90!'},
+ home:{title:'📺 Channel Surf',fee:0,speed:1.0,
+   text:'Stop on the gold channel. 3 surfs — win up to $90!'},
+ movie:{title:'🍿 Popcorn Catch',fee:0,catch:true,
+   text:'Move the bucket with stick / arrows / mouse. Catch popcorn for 15s — $4 a kernel!'},
+};
+function startMini(kind){
+  const info=MINI_INFO[kind];if(!info)return;
+  if(P.cash<info.fee){toast("💸 Need $"+info.fee+" to play");return;}
+  P.cash-=info.fee;persist();
+  closeInside();closePhone();closeMovie();closeHome();
+  Object.assign(MINI,{open:true,kind,round:0,score:0,t:0,pos:0.08,dir:1,
+    bucket:280,items:[],caught:0,spawnT:0,done:false,
+    msg:info.fee?'Paid $'+info.fee+' — good luck!':'Free game — good luck!'});
+  document.getElementById('miniTitle').textContent=info.title;
+  document.getElementById('miniText').textContent=info.text;
+  document.getElementById('miniBtn').textContent=
+    info.catch?'🍿 Catch!':'▶ '+(kind==='park'?'Throw!':'Go!');
+  document.getElementById('mini').style.display='flex';
+  drawMini(0);
+}
+function closeMini(){MINI.open=false;
+  document.getElementById('mini').style.display='none';}
+function finishMini(){
+  MINI.done=true;
+  const win=MINI_INFO[MINI.kind].catch?MINI.caught*4:MINI.score;
+  P.cash+=win;persist();if(win>0)ding();
+  MINI.msg=win>0?'🏆 You won $'+win+'! Cash: $'+P.cash:'No win this time. Cash: $'+P.cash;
+  document.getElementById('miniBtn').textContent='💵 Collect & close';
+  drawMini(0);
+}
+function miniAction(){
+  if(!MINI.open)return;
+  if(MINI.done){closeMini();return;}
+  if(MINI_INFO[MINI.kind].catch)return;      // catch game: just move bucket
+  const d=Math.abs(MINI.pos-0.5);
+  const pts=d<0.06?30:d<0.14?18:d<0.25?8:0;
+  MINI.score+=pts;MINI.round++;
+  MINI.msg=(pts===30?'🎯 Bullseye +$30!':pts?'Nice +$'+pts:'Missed!')+
+    '  Throw '+MINI.round+'/3 · winnings $'+MINI.score;
+  if(MINI.round>=3)finishMini();else drawMini(0);
+}
+function updateMini(dt){
+  if(!MINI.open||MINI.done)return;
+  const info=MINI_INFO[MINI.kind];
+  if(info.catch){
+    MINI.t+=dt;MINI.spawnT-=dt;
+    const inp=input();
+    MINI.bucket+=((inp.steer||0)*430+
+      ((keys.ArrowRight||keys.KeyD)?360:0)-((keys.ArrowLeft||keys.KeyA)?360:0))*dt;
+    MINI.bucket=Math.max(36,Math.min(524,MINI.bucket));
+    if(MINI.spawnT<=0){MINI.spawnT=0.42;
+      MINI.items.push({x:30+Math.random()*500,y:-16,vy:150+Math.random()*90});}
+    for(const it of MINI.items){it.y+=it.vy*dt;
+      if(it.y>238&&it.y<272&&Math.abs(it.x-MINI.bucket)<44){
+        it.y=9999;MINI.caught++;}}
+    MINI.items=MINI.items.filter(it=>it.y<320);
+    MINI.msg='🍿 Caught '+MINI.caught+' · $'+(MINI.caught*4)+
+      ' · '+Math.max(0,Math.ceil(15-MINI.t))+'s left';
+    if(MINI.t>=15)finishMini();
+  }else{
+    MINI.pos+=MINI.dir*info.speed*dt;
+    if(MINI.pos>1){MINI.pos=1;MINI.dir=-1;}
+    if(MINI.pos<0){MINI.pos=0;MINI.dir=1;}
+  }
+  drawMini(dt);
+}
+function drawMini(dt){
+  const c=document.getElementById('miniCv'),g=c.getContext('2d');
+  const kind=MINI.kind;
+  const sky={park:'#8fd3f4',store:'#fde68a',gas:'#bfdbfe',home:'#312e81',movie:'#1f2937'}[kind]||'#8fd3f4';
+  g.fillStyle=sky;g.fillRect(0,0,560,300);
+  if(kind==='park'){g.fillStyle='#57a75e';g.fillRect(0,205,560,95);
+    g.fillStyle='#2e9e5b';for(let i=0;i<6;i++){g.beginPath();
+      g.arc(50+i*95,190,34,0,7);g.fill();}}
+  if(kind==='store'||kind==='gas'){g.fillStyle='#9ca3af';g.fillRect(0,220,560,80);
+    g.fillStyle='#fff';g.font='900 30px sans-serif';g.textAlign='center';
+    g.fillText(kind==='store'?'🛒 SALE! SALE! SALE!':'⛽ SCRATCH & WIN',280,70);}
+  if(kind==='home'){g.fillStyle='#111827';g.fillRect(150,45,260,160);
+    g.fillStyle='#38bdf8';g.fillRect(162,57,236,136);
+    g.fillStyle='#fff';g.font='900 26px sans-serif';g.textAlign='center';
+    g.fillText('📺 LOCKPORT TV',280,135);}
+  if(MINI_INFO[kind]&&MINI_INFO[kind].catch){
+    g.fillStyle='#7f1d1d';g.fillRect(0,0,560,44);
+    g.fillStyle='#ffd94d';g.font='900 24px sans-serif';g.textAlign='center';
+    g.fillText('🍿 POPCORN CATCH 🍿',280,31);
+    for(const it of MINI.items){g.font='26px sans-serif';
+      g.fillText('🍿',it.x,it.y);}
+    g.fillStyle='#dc2626';g.beginPath();
+    g.moveTo(MINI.bucket-38,248);g.lineTo(MINI.bucket+38,248);
+    g.lineTo(MINI.bucket+28,292);g.lineTo(MINI.bucket-28,292);
+    g.closePath();g.fill();
+    g.fillStyle='#fff';g.fillRect(MINI.bucket-38,248,76,10);
+  }else{
+    // timing bar with gold center zone
+    const bx=50,bw=460,by=238;
+    g.fillStyle='rgba(0,0,0,.35)';g.fillRect(bx-6,by-8,bw+12,42);
+    g.fillStyle='#ef4444';g.fillRect(bx,by,bw,26);
+    g.fillStyle='#f59e0b';g.fillRect(bx+bw*0.25,by,bw*0.5,26);
+    g.fillStyle='#facc15';g.fillRect(bx+bw*0.36,by,bw*0.28,26);
+    g.fillStyle='#22c55e';g.fillRect(bx+bw*0.44,by,bw*0.12,26);
+    const mx=bx+MINI.pos*bw;
+    g.fillStyle='#fff';g.strokeStyle='#111827';g.lineWidth=3;
+    g.beginPath();g.arc(mx,by+13,17,0,7);g.fill();g.stroke();
+    g.font='20px sans-serif';g.textAlign='center';
+    g.fillText(kind==='park'?'🥏':kind==='store'?'🏷️':kind==='gas'?'🎟️':'📺',mx,by+20);
+    g.fillStyle='#111827';g.font='900 19px sans-serif';
+    g.fillText('Round '+(Math.min(3,MINI.round+1))+'/3 · Winnings $'+MINI.score,280,225);
+  }
+  g.fillStyle='rgba(10,18,38,.88)';g.fillRect(60,8,440,34);
+  g.fillStyle='#ffd94d';g.font='800 17px sans-serif';g.textAlign='center';
+  g.fillText(MINI.msg,280,31);
+}
+document.getElementById('miniBtn').onclick=miniAction;
+document.getElementById('miniLeave').onclick=closeMini;
+document.getElementById('miniCv').addEventListener('pointerdown',miniAction);
+document.getElementById('miniCv').addEventListener('pointermove',e=>{
+  if(!MINI.open)return;const r=e.target.getBoundingClientRect();
+  MINI.bucket=(e.clientX-r.left)/r.width*560;});
+/* ---- 🎬 movie theater: ticket + live animated mini movie ---- */
+function openMovie(){
+  if(P.cash<12){toast("💸 Movie ticket is $12 — do a delivery first");return;}
+  P.cash-=12;P.energy=Math.min(100,P.energy+25);persist();
+  MOVIE.open=true;MOVIE.t=0;
+  document.getElementById('movie').style.display='flex';
+  toast("🎟️ Ticket bought — enjoy the movie!");
+  drawMovie(0);
+}
+function closeMovie(){MOVIE.open=false;
+  document.getElementById('movie').style.display='none';}
+function drawMovie(dt){
+  if(!MOVIE.open)return;
+  MOVIE.t+=dt;const t=MOVIE.t;
+  const c=document.getElementById('movieCv'),g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,300);
+  sky.addColorStop(0,'#312e81');sky.addColorStop(0.55,'#f59e0b');
+  sky.addColorStop(1,'#fde68a');g.fillStyle=sky;g.fillRect(0,0,560,300);
+  g.fillStyle='#fff7ae';g.beginPath();g.arc(455,72,34,0,7);g.fill(); // sun
+  g.fillStyle='#1e3a5f';g.fillRect(0,196,560,34);                    // canal
+  g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=2;
+  for(let i=0;i<8;i++){g.beginPath();
+    g.moveTo((i*83+t*36)%560,208+(i%3)*7);
+    g.lineTo((i*83+t*36)%560+34,208+(i%3)*7);g.stroke();}
+  g.fillStyle='#374151';g.fillRect(0,230,560,70);                    // road
+  g.strokeStyle='#ffd94d';g.setLineDash([22,18]);g.lineWidth=4;
+  g.beginPath();g.moveTo(0,265);g.lineTo(560,265);g.stroke();g.setLineDash([]);
+  for(let i=0;i<7;i++){const bx=((i*97-t*55)%650+650)%650-45;       // buildings
+    g.fillStyle=['#7c3aed','#2563eb','#db2777','#059669'][i%4];
+    g.fillRect(bx,120-(i%3)*22,58,78+(i%3)*22);
+    g.fillStyle='#fef08a';g.fillRect(bx+10,140-(i%3)*22,12,12);
+    g.fillRect(bx+34,158-(i%3)*22,12,12);}
+  const carX=70+Math.min(360,t*26),bob=Math.sin(t*9)*2;              // hero car
+  g.fillStyle='#e11d48';g.beginPath();g.roundRect(carX,232+bob,86,30,10);g.fill();
+  g.fillStyle='#bfe3ff';g.beginPath();g.roundRect(carX+20,218+bob,42,22,8);g.fill();
+  g.fillStyle='#111827';
+  g.beginPath();g.arc(carX+18,264+bob,11,0,7);g.arc(carX+68,264+bob,11,0,7);g.fill();
+  g.fillStyle='#f2c79b';g.beginPath();g.arc(carX+40,224+bob,8,0,7);g.fill();
+  if(t>5){g.font='30px sans-serif';g.textAlign='left';               // dog runs along
+    g.fillText('🐶',carX-46,262+Math.abs(Math.sin(t*7))*-8);}
+  g.fillStyle='rgba(0,0,0,.72)';g.fillRect(0,0,560,46);
+  g.fillStyle='#ffd94d';g.font='900 21px sans-serif';g.textAlign='center';
+  g.fillText(t<4?'🎬 CANAL STREET SUNSET':
+    t<9?'“Lockport… I’m coming home.”':
+    t<14?'“Willow Street never looked so good.”':
+    t<19?'🐶 “And bring the dog!”':'★ THE END ★',280,31);
+  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,276,560,24);
+  g.fillStyle='#fff';g.font='700 14px sans-serif';
+  g.fillText('Palace Theatre · East Ave · '+Math.max(0,Math.ceil(22-t))+'s',280,293);
+  if(t>=22){closeMovie();toast("🎬 Movie over — energy up! Popcorn game is at the theater");}
+}
+document.getElementById('movieLeave').onclick=closeMovie;
+document.getElementById('moviePop').onclick=()=>{closeMovie();startMini('movie');};
+/* ---- 🏠 home interior: rest / sleep / save / TV ---- */
+function openHome(){HOMEIN.open=true;HOMEIN.t=0;
+  document.getElementById('homeIn').style.display='flex';drawHome(0);}
+function closeHome(){HOMEIN.open=false;
+  document.getElementById('homeIn').style.display='none';}
+function homeSleep(){P.energy=100;dayT=0.32;persist();ding();
+  document.getElementById('homeText').textContent=
+    '😴 You slept great. Energy full, game saved. Morning on Willow St!';
+  toast("🏠 Rested & game saved");}
+function drawHome(dt){
+  if(!HOMEIN.open)return;
+  HOMEIN.t+=dt;const t=HOMEIN.t;
+  const c=document.getElementById('homeCv'),g=c.getContext('2d');
+  g.fillStyle='#fde8c8';g.fillRect(0,0,560,205);                     // wall
+  g.fillStyle='#b07a3f';g.fillRect(0,205,560,95);                    // floor
+  g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=2;
+  for(let x=0;x<560;x+=46){g.beginPath();g.moveTo(x,205);g.lineTo(x-24,300);g.stroke();}
+  g.fillStyle='#8fd3f4';g.fillRect(36,36,118,104);                   // window
+  g.strokeStyle='#6b4423';g.lineWidth=7;g.strokeRect(36,36,118,104);
+  g.beginPath();g.moveTo(95,36);g.lineTo(95,140);g.moveTo(36,88);g.lineTo(154,88);g.stroke();
+  g.fillStyle='#fff7ae';g.beginPath();g.arc(122,62,17,0,7);g.fill();
+  g.fillStyle='#57a75e';g.fillRect(36,116,118,24);
+  g.fillStyle='#111827';g.fillRect(392,42,132,82);                   // TV
+  g.fillStyle=['#38bdf8','#f59e0b','#22c55e','#db2777'][Math.floor(t*1.4)%4];
+  g.fillRect(400,50,116,66);
+  g.fillStyle='#fff';g.font='900 16px sans-serif';g.textAlign='center';
+  g.fillText('LOCKPORT TV',458,90);
+  g.fillStyle='#7c3aed';g.beginPath();g.roundRect(330,168,190,54,16);g.fill(); // couch
+  g.fillStyle='#6d28d9';g.beginPath();g.roundRect(322,150,206,36,16);g.fill();
+  g.fillStyle='#2563eb';g.beginPath();g.roundRect(28,176,196,48,10);g.fill();  // bed
+  g.fillStyle='#fff';g.beginPath();g.roundRect(36,182,52,30,9);g.fill();
+  g.fillStyle='#e11d48';g.beginPath();g.roundRect(92,182,124,36,9);g.fill();
+  g.fillStyle='#6b4423';g.fillRect(252,120,10,86);                   // lamp
+  g.fillStyle='#ffd94d';g.beginPath();
+  g.moveTo(232,122);g.lineTo(282,122);g.lineTo(268,88);g.lineTo(246,88);
+  g.closePath();g.fill();
+  g.fillStyle='#dc2626';g.beginPath();g.ellipse(280,262,150,26,0,0,7);g.fill(); // rug
+  g.fillStyle='#f59e0b';g.beginPath();g.ellipse(280,262,104,17,0,0,7);g.fill();
+  // you, standing in your living room (human-like, gentle idle bob)
+  drawPersonOn(g,282,214+Math.sin(t*2.2)*2,'#2563eb',t*3,7);
+  if(P.pet){g.font='34px sans-serif';g.fillText('🐶',352,262+Math.sin(t*4)*2);}
+  g.fillStyle='#6b4423';g.font='900 17px sans-serif';
+  g.fillText('🏠 Willow St · ⚡ '+Math.round(P.energy)+'% · 💵 $'+P.cash,280,28);
+}
+document.getElementById('homeLeave').onclick=closeHome;
+document.getElementById('homeSleep').onclick=homeSleep;
+document.getElementById('homeSave').onclick=()=>{persist();ding();
+  toast("💾 Game saved — cash, gas, gas cards, vehicle, pet");};
+document.getElementById('homeTV').onclick=()=>{closeHome();startMini('home');};
+/* ---- 📱 phone + AAA ---- */
+function updatePhone(){
+  const near=jobNear();
+  document.getElementById('phInfo').innerHTML=
+    "⛽ Gas "+Math.round(P.gas)+"% · 💵 $"+P.cash+" cash"+
+    (AAA.mode?"<br>🚛 AAA "+(AAA.mode==='gas'?"gas truck":"tow truck")+
+      " on the way — ~"+Math.ceil(AAA.t)+"s":"")+
+    (P.gas<=0?"<br><b style='color:#fca5a5'>Out of gas — AAA can bring some.</b>":"");
+  document.getElementById('phGas').textContent=
+    "⛽ Call AAA — gas delivery · $"+AAA_GAS_COST+" · ~"+AAA_GAS_WAIT+"s (adds 40%)";
+  document.getElementById('phTow').textContent=
+    "🚛 Call AAA — tow to gas station · $"+AAA_TOW_COST+" · ~"+AAA_TOW_WAIT+"s";
+  const d=document.getElementById('phDeliver');
+  d.textContent=near?"📦 Confirm delivery · +$"+job.pay
+                    :"📦 Confirm delivery (drive to the box first)";
+  d.disabled=!near;
+  const pc=document.getElementById('phCard');
+  pc.textContent='🎟️ Use a gas card — +'+GAS_CARD_VALUE+'% tank (you have '+
+    P.gasCards+')';
+  pc.disabled=P.gasCards<=0;
+  document.getElementById('phGPS').textContent=
+    GPS.on?"🧭 GPS route: ON (tap to turn off)":"🧭 GPS route: OFF (tap to turn on)";
+}
+function openPhone(){phoneOpen=true;updatePhone();
+  document.getElementById('phone').style.display='flex';}
+function closePhone(){phoneOpen=false;
+  document.getElementById('phone').style.display='none';}
+function togglePhone(){phoneOpen?closePhone():openPhone();}
+function callAAA(mode){
+  if(AAA.mode){toast("🚛 AAA already on the way — ~"+Math.ceil(AAA.t)+"s");return;}
+  if(mode==='gas'&&P.gas>92){toast("⛽ Tank already full — no AAA needed");return;}
+  const cost=mode==='gas'?AAA_GAS_COST:AAA_TOW_COST;
+  P.cash-=cost;                       // tab if short: deliveries earn it back
+  AAA.mode=mode;AAA.cost=cost;
+  AAA.t=mode==='gas'?AAA_GAS_WAIT:AAA_TOW_WAIT;
+  closePhone();persist();
+  toast(mode==='gas'
+    ?"📱 AAA called — gas truck coming, ~"+AAA_GAS_WAIT+"s · $"+cost
+    :"📱 AAA called — tow truck coming, ~"+AAA_TOW_WAIT+"s · $"+cost);
+}
+function completeAAA(){
+  const mode=AAA.mode;AAA.mode=null;AAA.t=0;ding();
+  if(mode==='gas'){
+    P.gas=Math.min(100,P.gas+40);P.outGasFlag=false;
+    toast("⛽ AAA delivered gas — tank "+Math.round(P.gas)+"%");
+  }else{
+    const g=pois.find(p=>p.kind==='gas');
+    if(g){ // drop the car in the gas-station lot, on asphalt, stopped
+      let placed=false;
+      outer:for(let r=0;r<=90;r+=15)for(let k=0;k<16;k++){
+        const x=g.x+Math.cos(k/16*6.283)*r,y=g.y+Math.sin(k/16*6.283)*r;
+        if(carFits(x,y,0)){P.x=x;P.y=y;P.a=0;placed=true;break outer;}
+      }
+      if(!placed){const ns=nearestSeg(g.x,g.y);P.x=ns.q.x;P.y=ns.q.y;
+        P.a=Math.atan2(ns.seg.y2-ns.seg.y1,ns.seg.x2-ns.seg.x1);}
+      P.speed=0;P.steer=0;carX=P.x;carY=P.y;carA=P.a;P.walk=false;
+      toast("🚛 AAA towed you to the Gulf — press E to refuel");
+    }
+  }
+  persist();
+}
+document.getElementById('bPhone').onclick=togglePhone;
+document.getElementById('phClose').onclick=closePhone;
+document.getElementById('phGas').onclick=()=>callAAA('gas');
+document.getElementById('phCard').onclick=redeemGasCard;
+document.getElementById('phTow').onclick=()=>callAAA('tow');
+document.getElementById('phGPS').onclick=()=>{toggleGPS();updatePhone();};
+document.getElementById('phDeliver').onclick=()=>{if(deliverJob())closePhone();};
 document.getElementById('bPet').onclick=togglePet;
 document.getElementById('minimap').onclick=toggleGPS;
 document.getElementById('job').onclick=toggleGPS;
@@ -544,6 +1019,7 @@ function collide(x,y,r){
 }
 function update(dt){
   dayT=(dayT+dt/300)%1;
+  if(AAA.mode){AAA.t-=dt;if(AAA.t<=0)completeAAA();}
   const inp=input();
   if(P.walk){
     const sp=inp.brake?235:150;let mx=inp.moveX||0,my=inp.moveY||0;
@@ -560,28 +1036,58 @@ function update(dt){
     const gasOk=P.gas>0;
     const thr=Math.max(inp.throttle||0,(keys.KeyW||keys.ArrowUp||touch.up)?1:0);
     const brk=Math.max(inp.brakeAmt||0,(keys.KeyS||keys.ArrowDown||touch.down)?1:0);
-    if(thr>0&&gasOk)P.speed+=v.accel*thr*dt*(P.speed<0?2.2:1);
-    else if(brk>0)P.speed-=(P.speed>10?340:v.accel*0.55)*brk*dt;
-    else P.speed-=P.speed*0.55*dt;                       // engine drag
+    /* pedals: gas pedal brakes reverse / accelerates forward;
+       brake pedal brakes forward / reverses. NO gas = NO power either
+       way — an empty tank can never drive in reverse. */
+    if(thr>0){
+      if(P.speed<-8)P.speed+=340*thr*dt;                 // braking reverse
+      else if(gasOk)P.speed+=v.accel*thr*dt;             // forward power
+    }
+    if(brk>0){
+      if(P.speed>8)P.speed-=340*brk*dt;                  // braking forward
+      else if(gasOk)P.speed-=v.accel*0.55*brk*dt;        // reverse power
+    }
+    if(thr<=0&&brk<=0)P.speed-=P.speed*0.55*dt;          // engine drag
+    if(!gasOk){                                          // coast to a stop
+      const dec=(55+Math.abs(P.speed)*0.7)*dt;
+      P.speed=Math.abs(P.speed)<=dec?0:P.speed-Math.sign(P.speed)*dec;
+    }
     if(inp.brake)P.speed-=P.speed*2.6*dt;                 // handbrake
-    P.speed=Math.max(-120,Math.min(v.top,P.speed));
-    if(!gasOk&&P.speed>55)P.speed=Math.max(55,P.speed-160*dt);
-    let steer=inp.steer||0;
-    if(keys.KeyA||keys.ArrowLeft||touch.left)steer-=1;
-    if(keys.KeyD||keys.ArrowRight||touch.right)steer+=1;
-    steer=Math.max(-1,Math.min(1,steer));
-    if(steer&&Math.abs(P.speed)>4)
-      P.a+=steer*dt*2.05*Math.min(1,Math.abs(P.speed)/130)*Math.sign(P.speed)*(inp.brake?1.5:1);
-    let nx=P.x+Math.cos(P.a)*P.speed*dt,ny=P.y+Math.sin(P.a)*P.speed*dt;
-    const rc=constrainCar(nx,ny,P.x,P.y);      // roads/driveways/parking only
-    nx=rc.x;ny=rc.y;
-    if(rc.hit)P.speed*=Math.exp(-1.1*dt);       // gentle curb scrape, keeps rolling
-    const c=collide(nx,ny,11);
-    if(c.hit){if(Math.abs(P.speed)>150)toast("💥 Careful!");P.speed*=0.35;
-      const rc2=constrainCar(c.x,c.y,P.x,P.y);c.x=rc2.x;c.y=rc2.y;}
-    P.x=c.x;P.y=c.y;carX=P.x;carY=P.y;carA=P.a;
-    if(Math.abs(P.speed)>5)P.gas=Math.max(0,P.gas-Math.abs(P.speed)*dt*0.0045);
-    if(P.gas===0&&Math.abs(P.speed)>60)toast("⛽ Out of gas! Limp to the Gulf on East Ave");
+    P.speed=Math.max(-95,Math.min(v.top,P.speed));
+    /* steering: analog curve + smoothing + speed-sensitive rate.
+       Full lock ~1.2 rad/s parking, ~0.6 rad/s at top speed. */
+    let steerTarget=0;
+    if(inp.steer)steerTarget=Math.sign(inp.steer)*Math.pow(Math.abs(inp.steer),1.55);
+    if(keys.KeyA||keys.ArrowLeft||touch.left)steerTarget-=0.8;
+    if(keys.KeyD||keys.ArrowRight||touch.right)steerTarget+=0.8;
+    steerTarget=Math.max(-1,Math.min(1,steerTarget));
+    const sRate=(steerTarget===0?7:4.2)*dt;
+    P.steer+=Math.max(-sRate,Math.min(sRate,steerTarget-P.steer));
+    const spAbs=Math.abs(P.speed);
+    let newA=P.a;
+    if(P.steer&&spAbs>3){
+      const maxRate=1.22-0.62*Math.min(1,spAbs/320);
+      newA=P.a+P.steer*dt*maxRate*Math.min(1,spAbs/85)
+              *Math.sign(P.speed)*(inp.brake?1.25:1);
+    }
+    if(!carFits(P.x,P.y,P.a)){ // recovery: snap back to road centerline
+      const ns=nearestSeg(P.x,P.y);P.x=ns.q.x;P.y=ns.q.y;
+    }
+    let nx=P.x+Math.cos(newA)*P.speed*dt,ny=P.y+Math.sin(newA)*P.speed*dt;
+    let rc=constrainCar(nx,ny,P.x,P.y,newA);   // roads/driveways/parking only
+    if(rc.blocked&&newA!==P.a&&!carFits(rc.x,rc.y,newA)){
+      // nose would swing onto grass/wall: keep old heading, slide instead
+      nx=P.x+Math.cos(P.a)*P.speed*dt;ny=P.y+Math.sin(P.a)*P.speed*dt;
+      rc=constrainCar(nx,ny,P.x,P.y,P.a);
+    }else P.a=newA;
+    if(rc.blocked)P.speed*=Math.exp(-3*dt);    // truly walled in: ease to stop
+    // sliding along a curb/house wall does NOT kill your speed
+    P.x=rc.x;P.y=rc.y;carX=P.x;carY=P.y;carA=P.a;
+    if(Math.abs(P.speed)>5&&gasOk)
+      P.gas=Math.max(0,P.gas-Math.abs(P.speed)*dt*0.0045);
+    if(P.gas<=0&&!P.outGasFlag){P.outGasFlag=true;
+      toast("⛽ Out of gas! Press 📱 Phone (T / View) → Call AAA");}
+    if(P.gas>5)P.outGasFlag=false;
   }
   P.x=Math.max(30,Math.min(WORLD_W-30,P.x));P.y=Math.max(30,Math.min(WORLD_H-30,P.y));
   P.energy=Math.max(0,P.energy-dt*0.35);
@@ -619,13 +1125,12 @@ function update(dt){
     const off=(ROADW[s.cls]/2+7)*p.side;
     p.x=s.x1+dx*p.t+(-dy/L)*off;p.y=s.y1+dy*p.t+(dx/L)*off;
   }
-  // delivery
+  // delivery: arriving does nothing by itself — manual confirm only
   if(job){job.t+=dt;
-    if(Math.hypot(job.x-P.x,job.y-P.y)<58){
-      P.cash+=job.pay;ding();
-      toast("📦 Delivered! +$"+job.pay+" — next job loaded");
-      persist();newJob(false);
-    }}
+    if(jobNear()&&!job.arrived){job.arrived=true;
+      toast("📦 You're here — press E / A or 📱 Phone to confirm delivery");}
+    if(!jobNear())job.arrived=false;
+  }
   if(toastT>0){toastT-=dt;if(toastT<=0)document.getElementById('toast').style.display='none';}
   if(engGain){const on=playing&&!P.muted&&!P.walk;
     engGain.gain.value+= ((on?0.015+Math.abs(P.speed)/VEHICLES[P.veh].top*0.05:0)-engGain.gain.value)*0.1;
@@ -653,13 +1158,58 @@ function drawCar(x,y,a,len,wid,color,isPlayer){
   if(isPlayer){ctx.strokeStyle="#ffd94d";ctx.lineWidth=3;rr(-len/2-4,-wid/2-4,len+8,wid+8,12);ctx.stroke();}
   ctx.restore();
 }
-function drawPerson(x,y,a,color,phase){
-  const bob=Math.sin(phase)*2;
-  ctx.fillStyle="rgba(0,0,0,.25)";ctx.beginPath();ctx.ellipse(x+2,y+9,8,4,0,0,7);ctx.fill();
-  ctx.fillStyle=color;rr(x-7,y-4+bob*0.3,14,15,6);ctx.fill();          // body
-  ctx.fillStyle="#f2c79b";ctx.beginPath();ctx.arc(x,y-9+bob*0.3,6.5,0,7);ctx.fill(); // head
-  ctx.fillStyle="#3b2f2f";ctx.beginPath();ctx.arc(x,y-11+bob*0.3,6.5,Math.PI,0);ctx.fill(); // hair
+const SKIN=["#f2c79b","#e0ac7e","#c68642","#8d5524","#ffdbac"];
+const HAIRC=["#2b2118","#5b3a1e","#8a5a2b","#c9a227","#9ca3af","#111827"];
+const PANTS=["#1e3a8a","#374151","#111827","#7c2d12","#065f46","#6d28d9"];
+function drawPersonOn(g,x,y,color,phase,seed){
+  seed=seed||0;
+  const skin=SKIN[Math.abs(seed*7+3)%SKIN.length];
+  const hair=HAIRC[Math.abs(seed*5+1)%HAIRC.length];
+  const pants=PANTS[Math.abs(seed*3+2)%PANTS.length];
+  const swing=Math.sin(phase),bob=Math.abs(Math.cos(phase))*1.6;
+  const top=y-16-bob;
+  g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(x+2,y+13,10,4.5,0,0,7);g.fill();
+  // legs + shoes (walk swing)
+  g.strokeStyle=pants;g.lineWidth=6;g.lineCap="round";
+  g.beginPath();g.moveTo(x-3,top+17);g.lineTo(x-3+swing*6,y+10);g.stroke();
+  g.beginPath();g.moveTo(x+3,top+17);g.lineTo(x+3-swing*6,y+10);g.stroke();
+  g.fillStyle="#111827";
+  g.beginPath();g.ellipse(x-3+swing*6+2,y+12,5,3,0,0,7);g.fill();
+  g.beginPath();g.ellipse(x+3-swing*6+2,y+12,5,3,0,0,7);g.fill();
+  // arms (swing opposite legs, skin hands)
+  g.strokeStyle=color;g.lineWidth=5.5;
+  g.beginPath();g.moveTo(x-8,top+5);g.lineTo(x-11-swing*5,top+16);g.stroke();
+  g.beginPath();g.moveTo(x+8,top+5);g.lineTo(x+11+swing*5,top+16);g.stroke();
+  g.fillStyle=skin;
+  g.beginPath();g.arc(x-11-swing*5,top+17,3,0,7);g.fill();
+  g.beginPath();g.arc(x+11+swing*5,top+17,3,0,7);g.fill();
+  // torso: shirt/jacket with stripe + collar
+  g.fillStyle=color;g.beginPath();g.roundRect(x-9,top,18,19,7);g.fill();
+  g.fillStyle="rgba(255,255,255,.75)";g.fillRect(x-9,top+12,18,3.5);
+  g.fillStyle=skin;g.beginPath();g.arc(x,top+1,4,0,Math.PI);g.fill();
+  // head: face, eyes, smile, nose
+  g.fillStyle=skin;g.beginPath();g.arc(x,top-8,8,0,7);g.fill();
+  g.fillStyle="#111827";
+  g.beginPath();g.arc(x-3,top-8.5,1.25,0,7);g.arc(x+3,top-8.5,1.25,0,7);g.fill();
+  g.strokeStyle="#7c4a21";g.lineWidth=1.4;
+  g.beginPath();g.arc(x,top-4.5,3.4,0.25,Math.PI-0.25);g.stroke();
+  g.fillStyle="rgba(244,114,182,.55)";
+  g.beginPath();g.arc(x-5.6,top-5,2,0,7);g.arc(x+5.6,top-5,2,0,7);g.fill();
+  // hair styles by seed: cap / bun / long / short
+  const style=Math.abs(seed)%4;
+  g.fillStyle=hair;
+  if(style===0){g.beginPath();g.arc(x,top-10.5,8.2,Math.PI,0);g.fill();}
+  else if(style===1){g.beginPath();g.arc(x,top-11,8,Math.PI,0);g.fill();
+    g.beginPath();g.arc(x,top-17,4,0,7);g.fill();}
+  else if(style===2){g.beginPath();g.roundRect(x-9,top-16,18,21,8);g.fill();
+    g.fillStyle=skin;g.beginPath();g.arc(x,top-8,7,0,7);g.fill();
+    g.fillStyle="#111827";
+    g.beginPath();g.arc(x-3,top-8.5,1.25,0,7);g.arc(x+3,top-8.5,1.25,0,7);g.fill();
+    g.strokeStyle="#7c4a21";g.beginPath();g.arc(x,top-4.5,3.4,0.25,Math.PI-0.25);g.stroke();}
+  else{g.fillStyle=color;g.beginPath();g.arc(x,top-10.5,8.4,Math.PI,0);g.fill();
+    g.fillRect(x-3,top-13,15,3.6);}   // ball cap + brim
 }
+function drawPerson(x,y,a,color,phase,seed){drawPersonOn(ctx,x,y,color,phase,seed);}
 function drawDog(x,y,a,phase){
   ctx.save();ctx.translate(x,y);ctx.rotate(a);
   const wag=Math.sin(phase*2)*0.5;
@@ -755,6 +1305,27 @@ function draw(){
     }
   }
   ctx.setLineDash([]);
+  // parking lots + driveways: drawn asphalt so drivable = visible
+  for(const r of PARKING){
+    if(r.x+r.w<vx0||r.x>vx1||r.y+r.h<vy0||r.y>vy1)continue;
+    ctx.fillStyle=satMode?"rgba(70,74,84,.55)":"#4b5563";
+    rr(r.x,r.y,r.w,r.h,10);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=2;
+    ctx.beginPath();
+    for(let lx=r.x+22;lx<r.x+r.w-8;lx+=26){
+      ctx.moveTo(lx,r.y+8);ctx.lineTo(lx,r.y+34);
+      ctx.moveTo(lx,r.y+r.h-34);ctx.lineTo(lx,r.y+r.h-8);}
+    ctx.stroke();
+  }
+  ctx.lineCap="round";
+  for(const d of DRIVEWAYS){
+    if(Math.max(d.x1,d.x2)<vx0||Math.min(d.x1,d.x2)>vx1||
+       Math.max(d.y1,d.y2)<vy0||Math.min(d.y1,d.y2)>vy1)continue;
+    ctx.beginPath();ctx.moveTo(d.x1,d.y1);ctx.lineTo(d.x2,d.y2);
+    ctx.strokeStyle=satMode?"rgba(190,190,185,.5)":"#b8bec6";
+    ctx.lineWidth=d.half*2;ctx.stroke();
+  }
   // GPS route line over the real streets
   if(GPS.on&&job&&GPS.pts.length>1){
     const trace=()=>{ctx.beginPath();
@@ -826,7 +1397,7 @@ function draw(){
   // NPC cars + peds
   for(const n of npcs)if(n.x>vx0&&n.x<vx1&&n.y>vy0&&n.y<vy1)drawCar(n.x,n.y,n.a,46,22,n.color,false);
   const now=performance.now()/1000;
-  for(const p of peds){if(p.x>vx0&&p.x<vx1&&p.y>vy0&&p.y<vy1)drawPerson(p.x,p.y,0,p.color,now*9+p.phase);}
+  for(const p of peds){if(p.x>vx0&&p.x<vx1&&p.y>vy0&&p.y<vy1)drawPerson(p.x,p.y,0,p.color,now*7+p.phase,p.seed||0);}
   // delivery box: beacon + pulsing box
   if(job){
     const pulse=1+Math.sin(now*5)*0.14;
@@ -844,7 +1415,7 @@ function draw(){
   // player
   if(P.walk){
     drawCar(carX,carY,carA,VEHICLES[P.veh].len,VEHICLES[P.veh].wid,VEHICLES[P.veh].color,false);
-    drawPerson(P.x,P.y,P.a,"#2563eb",now*10);
+    drawPerson(P.x,P.y,P.a,"#2563eb",now*8,7);
   }else{
     const v=VEHICLES[P.veh];
     if(P.veh===3){ // motorcycle rider
@@ -932,7 +1503,12 @@ function updateHUD(){
     "💵 Cash <b>$"+P.cash+"</b> &nbsp;🏦 Savings <b>$"+P.savings+"</b><br>"+
     v.emoji+" "+v.name+(P.walk?" · 🚶 walking":"")+(P.pet?" · 🐶":"")+"<br>"+
     "⛽ Gas "+Math.round(P.gas)+"%<div class='bar'><i id='gasfill' style='width:"+P.gas+"%'></i></div>"+
-    "⚡ Energy "+Math.round(P.energy)+"%<div class='bar'><i id='energyfill' style='width:"+P.energy+"%'></i></div>";
+    "⚡ Energy "+Math.round(P.energy)+"%<div class='bar'><i id='energyfill' style='width:"+P.energy+"%'></i></div>"+
+    "🎟️ Gas cards <b>"+P.gasCards+"</b><br>"+
+    (AAA.mode?"🚛 AAA "+(AAA.mode==='gas'?"gas":"tow")+" in ~"+Math.ceil(AAA.t)+"s<br>":"")+
+    (P.gas<=0?"<b style='color:#fca5a5'>⛽ OUT OF GAS — 📱 Phone → AAA</b><br>":"");
+  document.getElementById('bPhone').className=P.gas<=12?"aaaAlert":"";
+  if(phoneOpen)updatePhone();
   if(job){
     const d=Math.hypot(job.x-P.x,job.y-P.y);
     // next GPS waypoint a little way ahead on the route
@@ -971,10 +1547,25 @@ function updateHUD(){
   document.getElementById('street').textContent="📍 "+(ns.dist<46?ns.name:"near "+ns.name)+", Lockport NY";
   document.getElementById('speed').innerHTML=P.walk?"🚶":Math.round(Math.abs(P.speed)*0.22)+" <small>mph</small>";
   const p=nearestPOI(),pr=document.getElementById('prompt');
-  if(playing&&!inside&&p&&(P.walk||Math.abs(P.speed)<=30)){
+  if(playing&&!inside&&!phoneOpen&&P.gas<=0&&!P.walk&&Math.abs(P.speed)<=5){
+    pr.textContent="⛽ Out of gas — 📱 Phone (T / View) → Call AAA";
+    pr.style.display='block';
+  }else if(playing&&!inside&&!phoneOpen&&jobNear()&&(P.walk||Math.abs(P.speed)<=60)){
+    pr.textContent=(PAD.seen?"A / E — Confirm delivery +$":"E — Confirm delivery +$")+job.pay;
+    pr.style.display='block';
+  }else if(playing&&!inside&&p&&(P.walk||Math.abs(P.speed)<=30)){
     pr.textContent=(PAD.seen?"A / E — Enter ":"E — Enter ")+p.name;pr.style.display='block';
+  }else if(playing&&!anyOverlay()&&parkAt(P.x,P.y)&&(P.walk||Math.abs(P.speed)<=30)){
+    pr.textContent=(PAD.seen?"A / E — 🌳 Park activities: ":"E — 🌳 Park activities: ")+parkAt(P.x,P.y).name;
+    pr.style.display='block';
   }else if(playing&&P.walk&&Math.hypot(P.x-carX,P.y-carY)<70){
-    pr.textContent=(PAD.seen?"A / E — Get in your ":"E — Get in your ")+VEHICLES[P.veh].name;pr.style.display='block';
+    pr.textContent=(PAD.seen?"Y / A / E — Get in your ":"G / E — Get in your ")+VEHICLES[P.veh].name;pr.style.display='block';
+  }else if(playing&&!anyOverlay()&&!P.walk&&Math.abs(P.speed)<=25){
+    pr.textContent=(PAD.seen?"Y — Get out & walk to places":"G — Get out & walk to places");
+    pr.style.display='block';
+  }else if(playing&&!anyOverlay()&&P.walk){
+    pr.textContent="🚶 Walk to a place — "+(PAD.seen?"A":"E")+" to enter · Y / G by your car to drive";
+    pr.style.display='block';
   }else pr.style.display='none';
 }
 /* main loop */
@@ -984,13 +1575,16 @@ function frame(t){
   pollPad();                       // every frame: start screen + menus too
   if(playing&&job&&(performance.now()-GPS.calcT>1600||
      Math.hypot(P.x-GPS.calcX,P.y-GPS.calcY)>110))computeRoute();
-  if(playing&&!inside)update(dt);
+  if(playing&&!anyOverlay())update(dt);
+  if(MINI.open)updateMini(dt);
+  if(MOVIE.open)drawMovie(dt);
+  if(HOMEIN.open)drawHome(dt);
   draw();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 if(location.search.includes('play'))setTimeout(()=>document.getElementById('play').click(),60);
 /* test hook for headless verification */
-window.__LW={P,PAD,GPS,pollPad,input,allowedAt,constrainCar,computeRoute,newJob,job:()=>job,start:()=>document.getElementById('play').click(),
+window.__LW={P,PAD,GPS,AAA,MINI,MOVIE,HOMEIN,callAAA,deliverJob,jobNear,carFits,openPhone,closePhone,phoneOpen:()=>phoneOpen,buyGasCard,redeemGasCard,startMini,miniAction,closeMini,openMovie,closeMovie,openHome,closeHome,homeSleep,parkAt,tryEnter,toggleWalk,poiList:pois,pollPad,input,allowedAt,constrainCar,computeRoute,newJob,job:()=>job,start:()=>document.getElementById('play').click(),
   buildings:buildings.length,pois:pois.length,npcs:npcs.length,roads:ROADS.length,segs:SEGS.length,streetAt:(x,y)=>nearestStreet(x,y),spawn:DATA.spawn,teleport:(x,y)=>{P.x=x;P.y=y;}};
 </script></body></html>
