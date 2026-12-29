@@ -78,9 +78,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 <div class="hud" id="speed"></div>
 <div class="hud wait" id="pad">🎮 Controller: press any button</div>
 <div class="btns">
+<button id="bUnstuck" title="Reset car to nearest road (U / Xbox D-pad Down)">🔄 Reset / Unstuck car</button>
 <button id="bPhone" title="Phone — AAA gas/tow, GPS, confirm delivery (T)">📱 Phone</button>
 <button id="bSat" title="Optional satellite ground (needs internet)">🛰 Satellite</button>
-<button id="bPet">🐶 Pet</button>
+<button id="bPet">🐱 Cat</button>
+<button id="bCam" title="Camera: chase / street 3D / top (V / Xbox Menu)">📷 Chase cam</button>
 <button id="bLight">🔦 Light</button>
 <button id="bRadio">🎵 Radio</button>
 <button id="bMute">🔊 Sound</button>
@@ -90,6 +92,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 <div id="phone"><div class="card"><h2>📱 Phone</h2><p id="phInfo"></p>
 <button class="aaa" id="phGas">⛽ Call AAA — gas delivery</button>
 <button class="tow" id="phTow">🚛 Call AAA — tow to gas station</button>
+<button id="phUnstuck">🔄 Reset car to road — free (U)</button>
 <button id="phCard">🎟️ Use a gas card</button>
 <button id="phDeliver">📦 Confirm delivery</button>
 <button id="phGPS">🧭 GPS route</button>
@@ -106,11 +109,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#79c7e3;font
 <canvas id="homeCv" width="560" height="300"></canvas>
 <button id="homeSleep">😴 Sleep / rest</button><button id="homeSave">💾 Save game</button><button id="homeTV">📺 TV mini-game</button><button class="leave" id="homeLeave">Leave (Esc)</button></div></div>
 <div id="start"><div class="card">
-<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.3</h2>
+<h1>UNXSNT3 LIFE WORLD</h1><h2>🚗 Real Lockport Streets — v2.4</h2>
 <p>Real street layout (Willow St is south, East Ave is northeast —<br>where they really are). Follow the <b>📦 delivery arrow</b>, earn cash,<br>visit stores &amp; homes, keep your tank full. Cars stay on roads,<br>driveways &amp; parking lots — no grass. Blue GPS line shows the way.<br>Out of gas? Press <b>📱 Phone → AAA</b>. Mini-games, parks, movie<br>theater, gas cards &amp; your home interior inside. No API.</p>
 <p><b>W A S D / Arrows</b> drive &nbsp;·&nbsp; <b>Space</b> handbrake &nbsp;·&nbsp; <b>E</b> enter / talk<br>
-<b>G</b> get out / get in car &amp; walk to places &nbsp;·&nbsp; <b>1–5</b> vehicle &nbsp;·&nbsp; <b>F</b> flashlight &nbsp;·&nbsp; <b>P</b> pet &nbsp;·&nbsp; <b>T</b> 📱 phone / AAA<br>
-<b>🎮 Xbox:</b> left stick steer · <b>RT</b> gas · <b>LT</b> brake/reverse · <b>A</b> enter/start · <b>B</b> back/handbrake · <b>Y</b> get out / get in car · <b>A</b> enter places · <b>X</b> flashlight · <b>LB/RB</b> vehicle · <b>View</b> 📱 phone / AAA</p>
+<b>G</b> get out / get in car &nbsp;·&nbsp; <b>V</b> 📷 camera (chase close / street 3D / top) &nbsp;·&nbsp; <b>1–5</b> vehicle &nbsp;·&nbsp; <b>F</b> flashlight &nbsp;·&nbsp; <b>P</b> cat &nbsp;·&nbsp; <b>T</b> 📱 phone / AAA<br>
+<b>🎮 Xbox:</b> left stick steer · <b>RT</b> gas · <b>LT</b> brake/reverse · <b>A</b> enter/start · <b>B</b> back/handbrake · <b>Y</b> get out / get in car · <b>A</b> enter places · <b>X</b> flashlight · <b>LB/RB</b> vehicle · <b>View</b> 📱 phone / AAA · <b>Menu</b> 📷 camera</p>
 <p id="padStart" style="font-weight:800;color:#ffd94d">🎮 Controller: press any button on it</p>
 <button id="play">▶ PLAY</button>
 </div></div>
@@ -145,7 +148,7 @@ const KINDINFO={
  grocery:{label:"Grocery Store",action:"Buy snacks — $8 (+energy)"},
  home:{label:"Your Home",action:"Rest & save game"},
  dealer:{label:"Dealership",action:"Try next vehicle (free test)"},
- petstore:{label:"Pet Store",action:"Adopt / call your dog — $25"},
+ petstore:{label:"Pet Store",action:"Adopt / call your cat — $25"},
  bank:{label:"Bank",action:"Move $50 cash → savings"},
  vape:{label:"Vape Shop",action:"Buy juice — $12"},
  warehouse:{label:"Warehouse",action:"Pick up a bonus delivery"},
@@ -368,11 +371,13 @@ const save=JSON.parse(localStorage.getItem('lifeworld21')||'{}');
 const P={x:DATA.spawn[0],y:DATA.spawn[1],a:0,vx:0,vy:0,speed:0,walk:false,veh:save.veh||0,
  cash:save.cash!=null?save.cash:60,savings:save.savings||0,gas:save.gas!=null?save.gas:82,
  energy:100,pet:!!save.pet,light:false,muted:false,steer:0,outGasFlag:false,
- gasCards:save.gasCards||0};
-const dog={x:P.x-40,y:P.y+30,a:0,phase:0};
+ gasCards:save.gasCards||0,thrS:0,brkS:0};
+const dog={x:P.x-40,y:P.y+30,a:0,phase:0,stuckT:0,lastX:0,lastY:0,riding:false}; // the cat (legacy name)
 let job=null,toastT=0,inside=null,playing=false,dayT=0.32,satMode=false;
 let phoneOpen=false;
-const AAA={mode:null,t:0,cost:0};
+const AAA={mode:null,t:0,cost:0,phase:'',truck:null,pts:[],wp:0,phaseT:0};
+const CAM={mode:0,names:['Chase cam','Street 3D','Top cam'],z:2.0,rot:0,tilt:0.82};
+let camZ=2.0,camRot=0,camTilt=0.82,resumeT=0,wedgedT=0;
 const AAA_GAS_COST=35,AAA_TOW_COST=50,AAA_GAS_WAIT=8,AAA_TOW_WAIT=10;
 const GAS_CARD_COST=25,GAS_CARD_VALUE=50;   // buy $25, redeem +50% tank
 const MINI={open:false,kind:'',round:0,score:0,t:0,pos:0,dir:1,bucket:280,
@@ -380,7 +385,13 @@ const MINI={open:false,kind:'',round:0,score:0,t:0,pos:0,dir:1,bucket:280,
 const MOVIE={open:false,t:0};
 const HOMEIN={open:false,t:0};
 function anyOverlay(){return phoneOpen||!!inside||MINI.open||MOVIE.open||HOMEIN.open;}
-function persist(){localStorage.setItem('lifeworld21',JSON.stringify({cash:P.cash,savings:P.savings,gas:Math.round(P.gas),veh:P.veh,pet:P.pet,gasCards:P.gasCards}));}
+function persist(){try{localStorage.setItem('lifeworld21',JSON.stringify({cash:P.cash,savings:P.savings,gas:Math.round(P.gas),veh:P.veh,pet:P.pet,gasCards:P.gasCards}));}catch(e){}}
+function saveResume(){if(!playing)return;try{sessionStorage.setItem('lifeworld24resume',JSON.stringify({t:Date.now(),x:P.x,y:P.y,a:P.a,walk:P.walk,gas:P.gas,cash:P.cash,cam:CAM.mode}));}catch(e){}}
+/* Browser Back (Xbox B / Edge) must never leave the game to the start screen */
+try{history.pushState({lw:1},'',location.href);
+addEventListener('popstate',()=>{try{history.pushState({lw:1},'',location.href);}catch(e){}
+  if(playing)toast('🎮 Staying in the game — B is handbrake/back in menus');});}catch(e){}
+addEventListener('beforeunload',saveResume);
 
 function newJob(bonus){
   // closer jobs: ~450-900 m away, on/near a real road, GPS-routed
@@ -427,7 +438,7 @@ for(let n=0;n<26;n++){
 /* ---- input ---- */
 const keys={};
 addEventListener('keydown',e=>{
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","Backspace"].includes(e.code))e.preventDefault();
   keys[e.code]=true;
   if(!playing)return;
   if(MINI.open){if(e.code==='Escape')closeMini();
@@ -445,6 +456,8 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyP')togglePet();
   if(e.code==='KeyM')toggleMute();
   if(e.code==='KeyR')toggleGPS();
+  if(e.code==='KeyV')cycleCamera();
+  if(e.code==='KeyU')unstuckCar();
   if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=5)setVehicle(n-1);}
 });
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -523,7 +536,8 @@ function pollPad(){
   S.up=S.throttle>0.25||btn(12);S.down=S.brakeAmt>0.25||btn(13);
   S.brake=btn(1);                                            // B = handbrake (held)
   // edge actions (work on start screen + inside menus too)
-  if(edge(0)||edge(9)){                                      // A / Start
+  if(edge(9)&&playing&&!anyOverlay())cycleCamera();          // Menu = camera
+  if(edge(0)||(edge(9)&&!playing)){                          // A / Start
     if(!playing)document.getElementById('play').click();
     else if(MINI.open)miniAction();
     else if(MOVIE.open)closeMovie();
@@ -539,6 +553,7 @@ function pollPad(){
   else if(edge(1)&&inside)closeInside();
   if(playing&&!anyOverlay()){
     if(edge(3))toggleWalk();                                 // Y
+    if(edge(13)&&Math.abs(P.speed)<25)unstuckCar();          // D-pad Down = unstuck
     if(edge(2)){P.light=!P.light;                            // X
       toast(P.light?"🔦 Flashlight on":"🔦 Flashlight off");}
     if(edge(4))setVehicle((P.veh+VEHICLES.length-1)%VEHICLES.length); // LB
@@ -594,9 +609,30 @@ function toggleWalk(){
   else toast("🚶 Walk back to your car, then Y / G to get in");
 }
 let carX=P.x,carY=P.y,carA=P.a;
+function unstuckCar(){
+  if(P.walk){toast('🚶 You are walking — Y/G by your car to drive');return;}
+  const ns=nearestSeg(P.x,P.y);
+  let placed=false;
+  outer:for(let r=0;r<=130;r+=13)for(let k=0;k<20;k++){
+    const x=ns.q.x+Math.cos(k/20*6.283)*r,y=ns.q.y+Math.sin(k/20*6.283)*r;
+    const a1=Math.atan2(ns.seg.y2-ns.seg.y1,ns.seg.x2-ns.seg.x1);
+    for(const a of[a1,a1+Math.PI,P.a])if(carFits(x,y,a)){
+      P.x=x;P.y=y;P.a=a;placed=true;break outer;}}
+  if(!placed){P.x=ns.q.x;P.y=ns.q.y;
+    P.a=Math.atan2(ns.seg.y2-ns.seg.y1,ns.seg.x2-ns.seg.x1);}
+  P.speed=0;P.steer=0;wedgedT=0;carX=P.x;carY=P.y;carA=P.a;
+  closePhone();saveResume();
+  toast('🔄 Car reset on '+(ns.seg.name||'the road')+' — drive on');
+}
+function cycleCamera(){CAM.mode=(CAM.mode+1)%3;
+  const b=document.getElementById('bCam');if(b)b.textContent='📷 '+CAM.names[CAM.mode];
+  toast('📷 Camera: '+CAM.names[CAM.mode]+(CAM.mode===0?' — close behind you, zooms in for turns':CAM.mode===1?' — tilted 3D street view':' — top-down'));
+  saveResume();}
+function catTeleport(){dog.x=P.x-Math.cos(P.a)*42+18;dog.y=P.y-Math.sin(P.a)*42+18;
+  const c=collide(dog.x,dog.y,10);dog.x=c.x;dog.y=c.y;dog.stuckT=0;dog.lastX=dog.x;dog.lastY=dog.y;}
 function togglePet(){
-  if(!P.pet){toast("🐶 No pet yet — visit Paws Pet Store");return;}
-  dog.x=P.x-30;dog.y=P.y+24;toast("🐶 Your dog is with you!");
+  if(!P.pet){toast("🐱 No cat yet — visit Paws Pet Store");return;}
+  catTeleport();toast("🐱 Your cat is with you!");
 }
 function nearestPOI(){
   let best=null,bd=110;
@@ -664,7 +700,7 @@ document.getElementById('inAction').onclick=()=>{
   else if(k==='grocery'||k==='store'){if(pay(8)){P.energy=100;toast("🍔 Snacks bought — energy full");}}
   else if(k==='home'){P.energy=100;dayT=0.32;persist();toast("🏠 Rested & game saved");}
   else if(k==='dealer'){setVehicle((P.veh+1)%VEHICLES.length);}
-  else if(k==='petstore'){if(!P.pet){if(pay(25)){P.pet=true;dog.x=P.x-30;dog.y=P.y+24;toast("🐶 You adopted a dog! He follows you");}}else toast("🐶 Your dog wags his tail");}
+  else if(k==='petstore'){if(!P.pet){if(pay(25)){P.pet=true;dog.x=P.x-30;dog.y=P.y+24;toast("🐱 You adopted a cat! He follows you");}}else toast("🐱 Your cat wags his tail");}
   else if(k==='bank'){if(P.cash>=50){P.cash-=50;P.savings+=50;toast("🏦 $50 moved to savings");}else toast("🏦 Need $50 cash to deposit");}
   else if(k==='vape'){if(pay(12))toast("💨 Juice bought");}
   else if(k==='warehouse'){newJob(true);toast("📦 Bonus delivery loaded — follow the arrow!");}
@@ -857,13 +893,13 @@ function drawMovie(dt){
   g.beginPath();g.arc(carX+18,264+bob,11,0,7);g.arc(carX+68,264+bob,11,0,7);g.fill();
   g.fillStyle='#f2c79b';g.beginPath();g.arc(carX+40,224+bob,8,0,7);g.fill();
   if(t>5){g.font='30px sans-serif';g.textAlign='left';               // dog runs along
-    g.fillText('🐶',carX-46,262+Math.abs(Math.sin(t*7))*-8);}
+    g.fillText('🐱',carX-46,262+Math.abs(Math.sin(t*7))*-8);}
   g.fillStyle='rgba(0,0,0,.72)';g.fillRect(0,0,560,46);
   g.fillStyle='#ffd94d';g.font='900 21px sans-serif';g.textAlign='center';
   g.fillText(t<4?'🎬 CANAL STREET SUNSET':
     t<9?'“Lockport… I’m coming home.”':
     t<14?'“Willow Street never looked so good.”':
-    t<19?'🐶 “And bring the dog!”':'★ THE END ★',280,31);
+    t<19?'🐱 “And bring the cat!”':'★ THE END ★',280,31);
   g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,276,560,24);
   g.fillStyle='#fff';g.font='700 14px sans-serif';
   g.fillText('Palace Theatre · East Ave · '+Math.max(0,Math.ceil(22-t))+'s',280,293);
@@ -911,7 +947,7 @@ function drawHome(dt){
   g.fillStyle='#f59e0b';g.beginPath();g.ellipse(280,262,104,17,0,0,7);g.fill();
   // you, standing in your living room (human-like, gentle idle bob)
   drawPersonOn(g,282,214+Math.sin(t*2.2)*2,'#2563eb',t*3,7);
-  if(P.pet){g.font='34px sans-serif';g.fillText('🐶',352,262+Math.sin(t*4)*2);}
+  if(P.pet){g.font='34px sans-serif';g.fillText('🐱',352,262+Math.sin(t*4)*2);}
   g.fillStyle='#6b4423';g.font='900 17px sans-serif';
   g.fillText('🏠 Willow St · ⚡ '+Math.round(P.energy)+'% · 💵 $'+P.cash,280,28);
 }
@@ -925,13 +961,12 @@ function updatePhone(){
   const near=jobNear();
   document.getElementById('phInfo').innerHTML=
     "⛽ Gas "+Math.round(P.gas)+"% · 💵 $"+P.cash+" cash"+
-    (AAA.mode?"<br>🚛 AAA "+(AAA.mode==='gas'?"gas truck":"tow truck")+
-      " on the way — ~"+Math.ceil(AAA.t)+"s":"")+
+    (AAA.mode?"<br>"+aaaStatus():"")+
     (P.gas<=0?"<br><b style='color:#fca5a5'>Out of gas — AAA can bring some.</b>":"");
   document.getElementById('phGas').textContent=
-    "⛽ Call AAA — gas delivery · $"+AAA_GAS_COST+" · ~"+AAA_GAS_WAIT+"s (adds 40%)";
+    "⛽ Call AAA — gas truck drives to you · $"+AAA_GAS_COST+" (adds 40%)";
   document.getElementById('phTow').textContent=
-    "🚛 Call AAA — tow to gas station · $"+AAA_TOW_COST+" · ~"+AAA_TOW_WAIT+"s";
+    "🚛 Call AAA — tow truck drives to you · $"+AAA_TOW_COST;
   const d=document.getElementById('phDeliver');
   d.textContent=near?"📦 Confirm delivery · +$"+job.pay
                     :"📦 Confirm delivery (drive to the box first)";
@@ -948,38 +983,122 @@ function openPhone(){phoneOpen=true;updatePhone();
 function closePhone(){phoneOpen=false;
   document.getElementById('phone').style.display='none';}
 function togglePhone(){phoneOpen?closePhone():openPhone();}
+function routeBetween(x1,y1,x2,y2){
+  const a=nearestSeg(x1,y1),b=nearestSeg(x2,y2);
+  const starts=[gNode(a.seg.x1,a.seg.y1),gNode(a.seg.x2,a.seg.y2)];
+  const goals=[gNode(b.seg.x1,b.seg.y1),gNode(b.seg.x2,b.seg.y2)];
+  const dist=new Float64Array(GNODES.length).fill(Infinity);
+  const prev=new Int32Array(GNODES.length).fill(-1),done=new Uint8Array(GNODES.length);
+  dist[starts[0]]=Math.hypot(a.q.x-a.seg.x1,a.q.y-a.seg.y1);
+  dist[starts[1]]=Math.hypot(a.q.x-a.seg.x2,a.q.y-a.seg.y2);
+  for(;;){let u=-1,bd=Infinity;
+    for(let i=0;i<GNODES.length;i++)if(!done[i]&&dist[i]<bd){bd=dist[i];u=i;}
+    if(u<0)break;done[u]=1;
+    for(const e of GADJ[u]){const nd=bd+e.w;
+      if(nd<dist[e.to]){dist[e.to]=nd;prev[e.to]=u;}}}
+  let end=goals[0],best=Infinity;
+  for(const g of goals){const tot=dist[g]+Math.hypot(b.q.x-GNODES[g].x,b.q.y-GNODES[g].y);
+    if(tot<best){best=tot;end=g;}}
+  if(!isFinite(best))return[{x:x1,y:y1},{x:x2,y:y2}];
+  const path=[];let cur=end,guard=0;
+  while(cur>=0&&guard++<10000){path.push({x:GNODES[cur].x,y:GNODES[cur].y});cur=prev[cur];}
+  path.reverse();
+  return[{x:x1,y:y1},{x:a.q.x,y:a.q.y},...path,{x:b.q.x,y:b.q.y},{x:x2,y:y2}];
+}
+function aaaStatus(){
+  if(!AAA.mode)return"";
+  const d=AAA.truck?Math.hypot(AAA.truck.x-P.x,AAA.truck.y-P.y):0;
+  if(AAA.phase==='coming')return"🚛 AAA truck coming — "+fmtDist(d)+" away, watch for the red tow truck";
+  if(AAA.phase==='hook')return AAA.mode==='gas'?"⛽ AAA truck here — pouring gas…":"🚛 AAA hooking up your car…";
+  if(AAA.phase==='towing')return"🚛 AAA towing you to the Gulf…";
+  if(AAA.phase==='leaving')return"🚛 AAA done — truck heading out";
+  return"🚛 AAA on the way";
+}
 function callAAA(mode){
-  if(AAA.mode){toast("🚛 AAA already on the way — ~"+Math.ceil(AAA.t)+"s");return;}
+  if(AAA.mode){toast(aaaStatus());return;}
   if(mode==='gas'&&P.gas>92){toast("⛽ Tank already full — no AAA needed");return;}
   const cost=mode==='gas'?AAA_GAS_COST:AAA_TOW_COST;
-  P.cash-=cost;                       // tab if short: deliveries earn it back
-  AAA.mode=mode;AAA.cost=cost;
-  AAA.t=mode==='gas'?AAA_GAS_WAIT:AAA_TOW_WAIT;
+  P.cash-=cost;
+  // spawn the REAL truck on a road ~650-950 units away; it drives the streets to you
+  let sx=P.x+700,sy=P.y,best=1e9;
+  for(let i=0;i<160;i++){const sg=SEGS[Math.floor(Math.random()*SEGS.length)];
+    const t=Math.random(),x=sg.x1+(sg.x2-sg.x1)*t,y=sg.y1+(sg.y2-sg.y1)*t;
+    const d=Math.hypot(x-P.x,y-P.y),score=Math.abs(d-780)+Math.random()*60;
+    if(d>420&&score<best){best=score;sx=x;sy=y;}}
+  AAA.mode=mode;AAA.cost=cost;AAA.phase='coming';AAA.phaseT=0;AAA.wp=0;
+  AAA.truck={x:sx,y:sy,a:Math.atan2(P.y-sy,P.x-sx),speed:275};
+  AAA.pts=routeBetween(sx,sy,P.x,P.y);
+  AAA.t=Math.max(4,Math.hypot(sx-P.x,sy-P.y)/275);
   closePhone();persist();
-  toast(mode==='gas'
-    ?"📱 AAA called — gas truck coming, ~"+AAA_GAS_WAIT+"s · $"+cost
-    :"📱 AAA called — tow truck coming, ~"+AAA_TOW_WAIT+"s · $"+cost);
+  toast("📱 AAA called — red tow truck is driving to you · $"+cost);
 }
 function completeAAA(){
-  const mode=AAA.mode;AAA.mode=null;AAA.t=0;ding();
+  const mode=AAA.mode;ding();
   if(mode==='gas'){
     P.gas=Math.min(100,P.gas+40);P.outGasFlag=false;
     toast("⛽ AAA delivered gas — tank "+Math.round(P.gas)+"%");
   }else{
-    const g=pois.find(p=>p.kind==='gas');
-    if(g){ // drop the car in the gas-station lot, on asphalt, stopped
-      let placed=false;
-      outer:for(let r=0;r<=90;r+=15)for(let k=0;k<16;k++){
-        const x=g.x+Math.cos(k/16*6.283)*r,y=g.y+Math.sin(k/16*6.283)*r;
-        if(carFits(x,y,0)){P.x=x;P.y=y;P.a=0;placed=true;break outer;}
-      }
-      if(!placed){const ns=nearestSeg(g.x,g.y);P.x=ns.q.x;P.y=ns.q.y;
-        P.a=Math.atan2(ns.seg.y2-ns.seg.y1,ns.seg.x2-ns.seg.x1);}
-      P.speed=0;P.steer=0;carX=P.x;carY=P.y;carA=P.a;P.walk=false;
-      toast("🚛 AAA towed you to the Gulf — press E to refuel");
-    }
+    P.speed=0;P.steer=0;carX=P.x;carY=P.y;carA=P.a;P.walk=false;
+    toast("🚛 AAA towed you to the Gulf — press E to refuel");
   }
-  persist();
+  AAA.phase='leaving';AAA.phaseT=0;
+  const away=routeBetween(AAA.truck.x,AAA.truck.y,
+    AAA.truck.x+Math.cos(AAA.truck.a)*900,AAA.truck.y+Math.sin(AAA.truck.a)*900);
+  AAA.pts=away;AAA.wp=0;persist();
+}
+function updateAAA(dt){
+  if(!AAA.mode||!AAA.truck)return;
+  const tr=AAA.truck;AAA.phaseT+=dt;
+  const follow=(pts,sp)=>{
+    while(AAA.wp<pts.length&&Math.hypot(pts[AAA.wp].x-tr.x,pts[AAA.wp].y-tr.y)<Math.max(34,sp*0.16))AAA.wp++;
+    if(AAA.wp>=pts.length)return true;
+    const wp=pts[AAA.wp],want=Math.atan2(wp.y-tr.y,wp.x-tr.x);
+    let da=want-tr.a;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+    tr.a+=Math.max(-2.4*dt,Math.min(2.4*dt,da));
+    const step=Math.min(sp*dt,Math.hypot(wp.x-tr.x,wp.y-tr.y));
+    tr.x+=Math.cos(tr.a)*step;tr.y+=Math.sin(tr.a)*step;
+    return Math.hypot(wp.x-tr.x,wp.y-tr.y)<30&&AAA.wp>=pts.length-1;
+  };
+  if(AAA.phase==='coming'){
+    // re-aim final approach at the player (they may have walked)
+    AAA.pts[AAA.pts.length-1]={x:P.x-Math.cos(P.a)*58,y:P.y-Math.sin(P.a)*58};
+    const d=Math.hypot(tr.x-P.x,tr.y-P.y);
+    AAA.t=Math.max(1,d/tr.speed);
+    if(AAA.phaseT>26&&d>180){ // route rescue: truck re-dispatches nearby, never loops forever
+      const ns=nearestSeg(P.x-Math.cos(P.a)*230,P.y-Math.sin(P.a)*230);
+      tr.x=ns.q.x;tr.y=ns.q.y;AAA.pts=routeBetween(tr.x,tr.y,P.x,P.y);AAA.wp=0;AAA.phaseT=0;
+      toast('🚛 AAA truck rerouted — almost there');}
+    if(d<92||follow(AAA.pts,tr.speed)){AAA.phase='hook';AAA.phaseT=0;
+      tr.a=Math.atan2(P.y-tr.y,P.x-tr.x);
+      toast(AAA.mode==='gas'?"⛽ AAA truck arrived — pouring gas":"🚛 AAA tow truck arrived — hooking up");}
+  }else if(AAA.phase==='hook'){
+    if(AAA.phaseT>2.2){
+      if(AAA.mode==='gas')completeAAA();
+      else{const g=pois.find(p=>p.kind==='gas');
+        AAA.phase='towing';AAA.phaseT=0;AAA.wp=0;
+        AAA.pts=g?routeBetween(tr.x,tr.y,g.x,g.y):[{x:tr.x,y:tr.y}];
+        toast("🚛 Hooked — towing you to the Gulf");}
+    }
+  }else if(AAA.phase==='towing'){
+    const done=follow(AAA.pts,Math.min(950,Math.max(235,tr.speed)));
+    // your car trails behind the truck on the hook
+    P.x=tr.x-Math.cos(tr.a)*66;P.y=tr.y-Math.sin(tr.a)*66;P.a=tr.a;P.speed=0;
+    carX=P.x;carY=P.y;carA=P.a;
+    const g=pois.find(p=>p.kind==='gas');
+    if(AAA.phaseT>40&&g){const ns=nearestSeg(g.x,g.y);tr.x=ns.q.x;tr.y=ns.q.y;AAA.phaseT=0;}
+    if(done||(g&&Math.hypot(tr.x-g.x,tr.y-g.y)<95)){
+      if(g){let placed=false;
+        outer:for(let r=0;r<=90;r+=15)for(let k=0;k<16;k++){
+          const x=g.x+Math.cos(k/16*6.283)*r,y=g.y+Math.sin(k/16*6.283)*r;
+          if(carFits(x,y,0)){P.x=x;P.y=y;P.a=0;placed=true;break outer;}}
+        if(!placed){const ns=nearestSeg(g.x,g.y);P.x=ns.q.x;P.y=ns.q.y;P.a=0;}}
+      completeAAA();
+    }
+  }else if(AAA.phase==='leaving'){
+    follow(AAA.pts,290);
+    if(AAA.phaseT>7||Math.hypot(tr.x-P.x,tr.y-P.y)>850){
+      AAA.mode=null;AAA.phase='';AAA.truck=null;AAA.pts=[];AAA.t=0;}
+  }
 }
 document.getElementById('bPhone').onclick=togglePhone;
 document.getElementById('phClose').onclick=closePhone;
@@ -989,6 +1108,9 @@ document.getElementById('phTow').onclick=()=>callAAA('tow');
 document.getElementById('phGPS').onclick=()=>{toggleGPS();updatePhone();};
 document.getElementById('phDeliver').onclick=()=>{if(deliverJob())closePhone();};
 document.getElementById('bPet').onclick=togglePet;
+document.getElementById('bCam').onclick=cycleCamera;
+document.getElementById('bUnstuck').onclick=unstuckCar;
+document.getElementById('phUnstuck').onclick=unstuckCar;
 document.getElementById('minimap').onclick=toggleGPS;
 document.getElementById('job').onclick=toggleGPS;
 document.getElementById('bLight').onclick=()=>{P.light=!P.light;toast(P.light?"🔦 Flashlight on":"🔦 Flashlight off");};
@@ -1000,8 +1122,9 @@ document.getElementById('bSat').onclick=()=>{
   toast(satMode?"🛰 Satellite ground (needs internet)":"🎨 Cartoon city");
 };
 document.getElementById('play').onclick=()=>{
+  if(playing){document.getElementById('start').style.display='none';return;}
   playing=true;initAudio();if(AC&&AC.state==='suspended')AC.resume();
-  document.getElementById('start').style.display='none';
+  document.getElementById('start').style.display='none';saveResume();
   toast("📦 Follow the gold arrow to the delivery box!");
 };
 
@@ -1019,7 +1142,7 @@ function collide(x,y,r){
 }
 function update(dt){
   dayT=(dayT+dt/300)%1;
-  if(AAA.mode){AAA.t-=dt;if(AAA.t<=0)completeAAA();}
+  updateAAA(dt);
   const inp=input();
   if(P.walk){
     const sp=inp.brake?235:150;let mx=inp.moveX||0,my=inp.moveY||0;
@@ -1034,8 +1157,12 @@ function update(dt){
   }else{
     const v=VEHICLES[P.veh];
     const gasOk=P.gas>0;
-    const thr=Math.max(inp.throttle||0,(keys.KeyW||keys.ArrowUp||touch.up)?1:0);
-    const brk=Math.max(inp.brakeAmt||0,(keys.KeyS||keys.ArrowDown||touch.down)?1:0);
+    let thrRaw=Math.max(inp.throttle||0,(keys.KeyW||keys.ArrowUp||touch.up)?1:0);
+    let brkRaw=Math.max(inp.brakeAmt||0,(keys.KeyS||keys.ArrowDown||touch.down)?1:0);
+    thrRaw=Math.pow(thrRaw,1.7);brkRaw=Math.pow(brkRaw,1.5); // gentle pedals
+    P.thrS+=(thrRaw-P.thrS)*Math.min(1,dt*3.2);
+    P.brkS+=(brkRaw-P.brkS)*Math.min(1,dt*4.5);
+    const thr=P.thrS,brk=P.brkS;
     /* pedals: gas pedal brakes reverse / accelerates forward;
        brake pedal brakes forward / reverses. NO gas = NO power either
        way — an empty tank can never drive in reverse. */
@@ -1045,7 +1172,7 @@ function update(dt){
     }
     if(brk>0){
       if(P.speed>8)P.speed-=340*brk*dt;                  // braking forward
-      else if(gasOk)P.speed-=v.accel*0.55*brk*dt;        // reverse power
+      else if(gasOk)P.speed-=v.accel*(wedgedT>0.4?0.95:0.55)*brk*dt; // reverse (rock-out boost when wedged)
     }
     if(thr<=0&&brk<=0)P.speed-=P.speed*0.55*dt;          // engine drag
     if(!gasOk){                                          // coast to a stop
@@ -1066,8 +1193,8 @@ function update(dt){
     const spAbs=Math.abs(P.speed);
     let newA=P.a;
     if(P.steer&&spAbs>3){
-      const maxRate=1.22-0.62*Math.min(1,spAbs/320);
-      newA=P.a+P.steer*dt*maxRate*Math.min(1,spAbs/85)
+      const maxRate=1.65-0.95*Math.min(1,spAbs/330); // easy turns slow, calm fast
+      newA=P.a+P.steer*dt*maxRate*Math.min(1,spAbs/55)
               *Math.sign(P.speed)*(inp.brake?1.25:1);
     }
     if(!carFits(P.x,P.y,P.a)){ // recovery: snap back to road centerline
@@ -1080,7 +1207,14 @@ function update(dt){
       nx=P.x+Math.cos(P.a)*P.speed*dt;ny=P.y+Math.sin(P.a)*P.speed*dt;
       rc=constrainCar(nx,ny,P.x,P.y,P.a);
     }else P.a=newA;
-    if(rc.blocked)P.speed*=Math.exp(-3*dt);    // truly walled in: ease to stop
+    if(rc.blocked){P.speed*=Math.exp(-3*dt);   // truly walled in: ease to stop
+      // anti-wedge: at a crawl you can still turn the nose free
+      if(Math.abs(P.speed)<28&&P.steer&&carFits(P.x,P.y,P.a+P.steer*dt*0.9))
+        P.a+=P.steer*dt*0.9;
+      wedgedT+=dt;
+      if(wedgedT>2.2){wedgedT=0;
+        toast('🆘 Car stuck? Press U / D-pad Down / 🔄 Reset — or rock it: gas, then reverse');}
+    }else wedgedT=Math.max(0,wedgedT-dt*2);
     // sliding along a curb/house wall does NOT kill your speed
     P.x=rc.x;P.y=rc.y;carX=P.x;carY=P.y;carA=P.a;
     if(Math.abs(P.speed)>5&&gasOk)
@@ -1091,11 +1225,27 @@ function update(dt){
   }
   P.x=Math.max(30,Math.min(WORLD_W-30,P.x));P.y=Math.max(30,Math.min(WORLD_H-30,P.y));
   P.energy=Math.max(0,P.energy-dt*0.35);
-  // dog follows
-  if(P.pet){const d=Math.hypot(P.x-dog.x,P.y-dog.y);
-    if(d>56){dog.a=Math.atan2(P.y-dog.y,P.x-dog.x);
-      const sp=Math.min(330,Math.abs(P.speed)+90);
-      dog.x+=Math.cos(dog.a)*sp*dt;dog.y+=Math.sin(dog.a)*sp*dt;dog.phase+=dt*14;}}
+  // cat follows — never gets stuck: rides at speed, teleports if left/stuck
+  if(P.pet){
+    dog.riding=!P.walk&&Math.abs(P.speed)>120;
+    if(dog.riding){dog.x=P.x+Math.cos(P.a)*6;dog.y=P.y+Math.sin(P.a)*6;dog.a=P.a;dog.stuckT=0;}
+    else{
+      const tx=P.x-Math.cos(P.a)*46,ty=P.y-Math.sin(P.a)*46;
+      const d=Math.hypot(tx-dog.x,ty-dog.y);
+      if(d>400)catTeleport();
+      else if(d>34){
+        dog.a=Math.atan2(ty-dog.y,tx-dog.x);
+        const sp=Math.min(430,Math.abs(P.speed)+150+d*0.7);
+        let nx=dog.x+Math.cos(dog.a)*sp*dt,ny=dog.y+Math.sin(dog.a)*sp*dt;
+        const c=collide(nx,ny,9);dog.x=c.x;dog.y=c.y;dog.phase+=dt*15;
+        // stuck detection: trying to move but barely progressing
+        if(Math.hypot(dog.x-dog.lastX,dog.y-dog.lastY)<2.2){dog.stuckT+=dt;
+          if(dog.stuckT>1.1)catTeleport();}
+        else dog.stuckT=0;
+      }else dog.stuckT=0;
+      dog.lastX=dog.x;dog.lastY=dog.y;
+    }
+  }
 
   // NPC traffic drives the real roads (right-hand lane)
   for(const n of npcs){
@@ -1210,17 +1360,51 @@ function drawPersonOn(g,x,y,color,phase,seed){
     g.fillRect(x-3,top-13,15,3.6);}   // ball cap + brim
 }
 function drawPerson(x,y,a,color,phase,seed){drawPersonOn(ctx,x,y,color,phase,seed);}
-function drawDog(x,y,a,phase){
+function drawDog(x,y,a,phase){ // the cat: ears, stripes, long tail
   ctx.save();ctx.translate(x,y);ctx.rotate(a);
-  const wag=Math.sin(phase*2)*0.5;
-  ctx.strokeStyle="#8a5a2b";ctx.lineWidth=4;ctx.beginPath();
-  ctx.moveTo(-13,0);ctx.lineTo(-20,wag*8);ctx.stroke();
-  ctx.fillStyle="#b07a3f";rr(-14,-7,28,14,7);ctx.fill();
-  ctx.beginPath();ctx.arc(15,0,8,0,7);ctx.fill();
-  ctx.fillStyle="#8a5a2b";ctx.beginPath();ctx.arc(12,-7,4,0,7);ctx.arc(12,7,4,0,7);ctx.fill();
-  ctx.fillStyle="#111";ctx.beginPath();ctx.arc(21,0,2.6,0,7);ctx.fill();
-  ctx.fillStyle="#e11d48";rr(8,-7,5,14,2);ctx.fill();
+  const wag=Math.sin(phase*1.6)*0.6,step=Math.sin(phase)*3;
+  ctx.strokeStyle="#374151";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();
+  ctx.moveTo(-12,0);ctx.quadraticCurveTo(-22,wag*7,-24,-10+wag*5);ctx.stroke();
+  ctx.strokeStyle="#1f2937";ctx.lineWidth=4.5;
+  [[-8,-6,step],[8,-6,-step],[-8,6,-step],[8,6,step]].forEach(l=>{
+    ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[0]+l[2],l[1]+(l[1]<0?-5:5));ctx.stroke();});
+  ctx.fillStyle="#4b5563";rr(-14,-7,28,14,7);ctx.fill();
+  ctx.strokeStyle="#1f2937";ctx.lineWidth=2.4;
+  [-7,-1,5].forEach(x2=>{ctx.beginPath();ctx.moveTo(x2,-6);ctx.lineTo(x2,6);ctx.stroke();});
+  ctx.fillStyle="#4b5563";ctx.beginPath();ctx.arc(15,0,8,0,7);ctx.fill();
+  ctx.fillStyle="#374151"; // pointy ears
+  ctx.beginPath();ctx.moveTo(9,-6);ctx.lineTo(11,-14);ctx.lineTo(15,-7);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(9,6);ctx.lineTo(11,14);ctx.lineTo(15,7);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#f9a8d4";ctx.beginPath();ctx.arc(22,0,2.2,0,7);ctx.fill();
+  ctx.fillStyle="#a3e635";ctx.beginPath();ctx.arc(18,-3,1.7,0,7);ctx.arc(18,3,1.7,0,7);ctx.fill();
+  ctx.fillStyle="#e11d48";rr(8,-7,4,14,2);ctx.fill(); // collar
   ctx.restore();
+}
+function drawTowTruck(tr){
+  ctx.save();ctx.translate(tr.x,tr.y);ctx.rotate(tr.a);
+  ctx.fillStyle="rgba(0,0,0,.3)";rr(-34,-15,72,32,9);ctx.fill();
+  ctx.fillStyle="#111827";
+  [[-24,-16],[18,-16],[-24,12],[18,12]].forEach(w=>{rr(w[0],w[1],13,6,2);ctx.fill();});
+  ctx.fillStyle="#dc2626";rr(-36,-14,74,28,8);ctx.fill();       // red body
+  ctx.fillStyle="#991b1b";rr(-36,-14,34,28,6);ctx.fill();       // flat bed
+  ctx.fillStyle="#f8fafc";rr(8,-12,26,24,7);ctx.fill();         // cab
+  ctx.fillStyle="#93c5fd";rr(20,-10,11,20,4);ctx.fill();        // windshield
+  ctx.strokeStyle="#374151";ctx.lineWidth=5;ctx.lineCap="round"; // boom
+  ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-34,-2);ctx.stroke();
+  ctx.strokeStyle="#111827";ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(-34,-2);ctx.lineTo(-42,0);ctx.stroke(); // hook cable
+  const flash=Math.floor(performance.now()/220)%2;
+  ctx.fillStyle=flash?"#facc15":"#f97316";                      // light bar
+  ctx.beginPath();ctx.arc(14,-7,5,0,7);ctx.arc(14,7,5,0,7);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="900 13px 'Segoe UI',sans-serif";ctx.textAlign="center";
+  ctx.fillText("AAA",-19,5);
+  ctx.fillStyle="#fff7ae";ctx.beginPath();ctx.arc(37,-8,3.4,0,7);ctx.arc(37,8,3.4,0,7);ctx.fill();
+  ctx.restore();
+  // label stays upright in every camera
+  ctx.save();ctx.translate(tr.x,tr.y-34);ctx.rotate(-camRot);
+  ctx.fillStyle="#7f1d1d";rr(-52,-13,104,24,8);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="900 14px 'Segoe UI',sans-serif";ctx.textAlign="center";
+  ctx.fillText(AAA.mode==='gas'?"⛽ AAA GAS":"🚛 AAA TOW",0,5);ctx.restore();
 }
 /* optional satellite ground tiles (Esri, no key) — cartoon stays if offline */
 const tileCache={};
@@ -1248,18 +1432,35 @@ function drawSatellite(camX,camY){
     }
   }
 }
-const CAMZ=1.55;
+let CAMZ=2.0;
+function worldToScreen(x,y,camX,camY){const dx=x-camX,dy=y-camY;
+  const c=Math.cos(camRot),sn=Math.sin(camRot);
+  return{x:W/2+(dx*c-dy*sn)*CAMZ,y:H/2+(dx*sn+dy*c)*CAMZ*camTilt};}
 function draw(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const camX=P.x+Math.cos(P.a)*Math.min(90,Math.abs(P.speed)*0.22)*(P.walk?0:1);
-  const camY=P.y+Math.sin(P.a)*Math.min(90,Math.abs(P.speed)*0.22)*(P.walk?0:1);
-  const ox=W/(2*CAMZ)-camX,oy=H/(2*CAMZ)-camY;
-  const vx0=camX-W/(2*CAMZ)-90,vx1=camX+W/(2*CAMZ)+90,vy0=camY-H/(2*CAMZ)-90,vy1=camY+H/(2*CAMZ)+90;
+  /* 3D-ish cameras: 0 chase close behind car (world rotates, car points up,
+     auto-zoom in for turns/slow, out at speed) · 1 street 3D tilt north-up
+     · 2 top-down. Smooth zoom/rotation/tilt every frame. */
+  const turning=Math.abs(P.steer)>0.25||Math.abs(P.speed)<90;
+  const targetZ=CAM.mode===0?(P.walk?2.15:turning?2.3:1.72)
+               :CAM.mode===1?1.95:1.22;
+  const targetRot=CAM.mode===0?(-P.a-Math.PI/2):0;
+  const targetTilt=CAM.mode===0?0.82:CAM.mode===1?0.74:1;
+  CAMZ+=(targetZ-CAMZ)*0.06;camTilt+=(targetTilt-camTilt)*0.06;
+  let dr=targetRot-camRot;
+  while(dr>Math.PI)dr-=Math.PI*2;while(dr<-Math.PI)dr+=Math.PI*2;
+  camRot+=dr*(CAM.mode===0?0.085:0.12);
+  const look=CAM.mode===0?120:Math.min(90,Math.abs(P.speed)*0.22);
+  const camX=P.x+Math.cos(P.a)*look*(P.walk?0.25:1);
+  const camY=P.y+Math.sin(P.a)*look*(P.walk?0.25:1);
+  const viewR=Math.hypot(W,H)/(2*CAMZ)+140;
+  const vx0=camX-viewR,vx1=camX+viewR,vy0=camY-viewR,vy1=camY+viewR;
   // ground
   ctx.fillStyle="#69b96a";ctx.fillRect(0,0,W,H);
-  if(satMode)drawSatellite(camX,camY);
+  if(satMode&&CAM.mode===2)drawSatellite(camX,camY);
 
-  ctx.save();ctx.scale(CAMZ,CAMZ);ctx.translate(ox,oy);
+  ctx.save();ctx.translate(W/2,H/2);ctx.rotate(camRot);
+  ctx.scale(CAMZ,CAMZ*camTilt);ctx.translate(-camX,-camY);
   ctx.lineCap="round";ctx.lineJoin="round";
   // parks (real shapes)
   for(const pk of DATA.parks){
@@ -1346,9 +1547,9 @@ function draw(){
     if(mx<vx0||mx>vx1||my<vy0||my>vy1)continue;
     const key=s.name+"|"+Math.round(mx/520)+"|"+Math.round(my/520);
     if(labeled.has(key))continue;labeled.add(key);
-    let ang=Math.atan2(s.y2-s.y1,s.x2-s.x1);
+    let ang=Math.atan2(s.y2-s.y1,s.x2-s.x1)+camRot;
     if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
-    ctx.save();ctx.translate(mx,my);ctx.rotate(ang);
+    ctx.save();ctx.translate(mx,my);ctx.rotate(ang-camRot);
     const tw=ctx.measureText(s.name).width;
     ctx.fillStyle="rgba(20,90,50,.92)";rr(-tw/2-9,-11,tw+18,22,7);ctx.fill();
     ctx.fillStyle="#fff";ctx.fillText(s.name,0,5);
@@ -1360,7 +1561,7 @@ function draw(){
   const vis=buildings.filter(b=>b.x+b.w>vx0&&b.x<vx1&&b.y+b.h>vy0&&b.y<vy1)
                      .sort((a,b)=>(a.y+a.h)-(b.y+b.h));
   for(const b of vis){
-    const lift=b.ht*0.55;
+    const lift=b.ht*(camTilt<0.9?1.0:0.55); // taller walls in 3D cameras
     ctx.fillStyle="rgba(0,0,0,.22)";rr(b.x+8,b.y+10,b.w,b.h,8);ctx.fill();
     ctx.fillStyle=b.wall;ctx.fillRect(b.x,b.y-lift+b.h*0.0,b.w,b.h); // front wall block
     ctx.fillStyle=shade(b.wall,-28);ctx.fillRect(b.x+b.w-10,b.y-lift,10,b.h); // side
@@ -1412,6 +1613,15 @@ function draw(){
     ctx.fillStyle="#ffd94d";ctx.font="900 15px 'Segoe UI',sans-serif";
     ctx.fillText("DELIVER $"+job.pay,job.x,job.y+50);
   }
+  // AAA truck (visible, drives to you) + hook line while towing
+  if(AAA.truck){
+    if(AAA.phase==='towing'||AAA.phase==='hook'){
+      ctx.strokeStyle="#111827";ctx.lineWidth=3;ctx.setLineDash([7,6]);
+      ctx.beginPath();ctx.moveTo(AAA.truck.x-Math.cos(AAA.truck.a)*42,
+        AAA.truck.y-Math.sin(AAA.truck.a)*42);ctx.lineTo(P.x,P.y);ctx.stroke();
+      ctx.setLineDash([]);}
+    drawTowTruck(AAA.truck);
+  }
   // player
   if(P.walk){
     drawCar(carX,carY,carA,VEHICLES[P.veh].len,VEHICLES[P.veh].wid,VEHICLES[P.veh].color,false);
@@ -1427,19 +1637,20 @@ function draw(){
       ctx.restore();
     }else drawCar(P.x,P.y,P.a,v.len,v.wid,v.color,true);
   }
-  if(P.pet)drawDog(dog.x,dog.y,dog.a,dog.phase);
+  if(P.pet&&!dog.riding)drawDog(dog.x,dog.y,dog.a,dog.phase);
+  if(P.pet&&dog.riding){ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillText('🐱',P.x,P.y-18);}
   ctx.restore();
   // night overlay + lights
   const darkness=Math.max(0,Math.sin((dayT-0.25)*Math.PI*2)*-0.62);
   if(darkness>0.03){
     ctx.fillStyle="rgba(8,12,40,"+darkness.toFixed(3)+")";ctx.fillRect(0,0,W,H);
     ctx.save();ctx.globalCompositeOperation="lighter";
-    const px=W/2+(P.x-camX)*CAMZ,py=H/2+(P.y-camY)*CAMZ;
+    const _ps=worldToScreen(P.x,P.y,camX,camY),px=_ps.x,py=_ps.y;
     const rg=ctx.createRadialGradient(px,py,10,px,py,P.light?340:170);
     rg.addColorStop(0,"rgba(255,240,190,.34)");rg.addColorStop(1,"rgba(255,240,190,0)");
     ctx.fillStyle=rg;ctx.beginPath();ctx.arc(px,py,P.light?340:170,0,7);ctx.fill();
     if(P.light||!P.walk){ // headlight / flashlight cone
-      ctx.save();ctx.translate(px,py);ctx.rotate(P.a);
+      ctx.save();ctx.translate(px,py);ctx.rotate(P.a+camRot);
       const cg=ctx.createLinearGradient(0,0,330,0);
       cg.addColorStop(0,"rgba(255,244,200,.30)");cg.addColorStop(1,"rgba(255,244,200,0)");
       ctx.fillStyle=cg;ctx.beginPath();ctx.moveTo(0,0);
@@ -1449,7 +1660,7 @@ function draw(){
   }
   // edge arrow to job when off-screen
   if(job){
-    const sx=(job.x-camX)*CAMZ+W/2,sy=(job.y-camY)*CAMZ+H/2;
+    const _js=worldToScreen(job.x,job.y,camX,camY),sx=_js.x,sy=_js.y;
     if(sx<40||sx>W-40||sy<90||sy>H-40){
       const ang=Math.atan2(sy-H/2,sx-W/2);
       const ex=Math.max(52,Math.min(W-52,sx)),ey=Math.max(104,Math.min(H-64,sy));
@@ -1492,6 +1703,7 @@ function drawMinimap(){
   mmx.fillStyle="#fff";mmx.strokeStyle="#14213d";mmx.lineWidth=2;
   mmx.beginPath();mmx.moveTo(8,0);mmx.lineTo(-6,-5);mmx.lineTo(-6,5);mmx.closePath();mmx.fill();mmx.stroke();
   mmx.restore();
+  if(AAA.truck){mmx.font="14px sans-serif";mmx.fillText("🚛",ox2+AAA.truck.x*s-8,oy2+AAA.truck.y*s+5);}
   mmx.fillStyle="rgba(255,255,255,.9)";mmx.font="bold 10px sans-serif";mmx.textAlign="left";
   mmx.fillText("LOCKPORT",6,14);
 }
@@ -1501,11 +1713,11 @@ function updateHUD(){
   const v=VEHICLES[P.veh];
   document.getElementById('stats').innerHTML=
     "💵 Cash <b>$"+P.cash+"</b> &nbsp;🏦 Savings <b>$"+P.savings+"</b><br>"+
-    v.emoji+" "+v.name+(P.walk?" · 🚶 walking":"")+(P.pet?" · 🐶":"")+"<br>"+
+    v.emoji+" "+v.name+(P.walk?" · 🚶 walking":"")+(P.pet?" · 🐱":"")+"<br>"+
     "⛽ Gas "+Math.round(P.gas)+"%<div class='bar'><i id='gasfill' style='width:"+P.gas+"%'></i></div>"+
     "⚡ Energy "+Math.round(P.energy)+"%<div class='bar'><i id='energyfill' style='width:"+P.energy+"%'></i></div>"+
     "🎟️ Gas cards <b>"+P.gasCards+"</b><br>"+
-    (AAA.mode?"🚛 AAA "+(AAA.mode==='gas'?"gas":"tow")+" in ~"+Math.ceil(AAA.t)+"s<br>":"")+
+    (AAA.mode?aaaStatus()+"<br>":"")+
     (P.gas<=0?"<b style='color:#fca5a5'>⛽ OUT OF GAS — 📱 Phone → AAA</b><br>":"");
   document.getElementById('bPhone').className=P.gas<=12?"aaaAlert":"";
   if(phoneOpen)updatePhone();
@@ -1570,21 +1782,39 @@ function updateHUD(){
 }
 /* main loop */
 let last=performance.now();
+let frameErrShown=false;
 function frame(t){
+  requestAnimationFrame(frame);    // loop survives any one-frame error
   const dt=Math.min(0.05,(t-last)/1000);last=t;
-  pollPad();                       // every frame: start screen + menus too
-  if(playing&&job&&(performance.now()-GPS.calcT>1600||
-     Math.hypot(P.x-GPS.calcX,P.y-GPS.calcY)>110))computeRoute();
-  if(playing&&!anyOverlay())update(dt);
-  if(MINI.open)updateMini(dt);
-  if(MOVIE.open)drawMovie(dt);
-  if(HOMEIN.open)drawHome(dt);
-  draw();
-  requestAnimationFrame(frame);
+  try{
+    pollPad();                     // every frame: start screen + menus too
+    if(playing){const st=document.getElementById('start');
+      if(st.style.display!=='none')st.style.display='none'; // never bounce back
+      resumeT+=dt;if(resumeT>1.5){resumeT=0;saveResume();}}
+    if(playing&&job&&(performance.now()-GPS.calcT>1600||
+       Math.hypot(P.x-GPS.calcX,P.y-GPS.calcY)>110))computeRoute();
+    if(playing&&!anyOverlay())update(dt);
+    if(MINI.open)updateMini(dt);
+    if(MOVIE.open)drawMovie(dt);
+    if(HOMEIN.open)drawHome(dt);
+    draw();
+  }catch(err){if(!frameErrShown){frameErrShown=true;
+    console.error(err);toast('⚠️ Recovered from a glitch — still in the game');}}
 }
 requestAnimationFrame(frame);
+/* If the page ever reloads mid-game (Edge/B-button/crash), jump straight
+   back into the game where Duane was — never dump him on the start screen. */
+try{const _r=JSON.parse(sessionStorage.getItem('lifeworld24resume')||'null');
+  if(_r&&Date.now()-_r.t<2*3600*1000&&!location.search.includes('fresh')){
+    P.x=_r.x;P.y=_r.y;P.a=_r.a;P.walk=!!_r.walk;
+    if(_r.gas!=null)P.gas=_r.gas;if(_r.cash!=null)P.cash=_r.cash;
+    CAM.mode=_r.cam||0;carX=P.x;carY=P.y;carA=P.a;catTeleport();
+    const b=document.getElementById('bCam');if(b)b.textContent='📷 '+CAM.names[CAM.mode];
+    setTimeout(()=>{document.getElementById('play').click();
+      toast('▶ Back in the game where you left off');},60);
+  }}catch(e){}
 if(location.search.includes('play'))setTimeout(()=>document.getElementById('play').click(),60);
 /* test hook for headless verification */
-window.__LW={P,PAD,GPS,AAA,MINI,MOVIE,HOMEIN,callAAA,deliverJob,jobNear,carFits,openPhone,closePhone,phoneOpen:()=>phoneOpen,buyGasCard,redeemGasCard,startMini,miniAction,closeMini,openMovie,closeMovie,openHome,closeHome,homeSleep,parkAt,tryEnter,toggleWalk,poiList:pois,pollPad,input,allowedAt,constrainCar,computeRoute,newJob,job:()=>job,start:()=>document.getElementById('play').click(),
+window.__LW={P,PAD,GPS,AAA,CAM,cycleCamera,unstuckCar,wedged:()=>wedgedT,dog,catTeleport,aaaStatus,updateAAA,routeBetween,saveResume,MINI,MOVIE,HOMEIN,callAAA,deliverJob,jobNear,carFits,openPhone,closePhone,phoneOpen:()=>phoneOpen,buyGasCard,redeemGasCard,startMini,miniAction,closeMini,openMovie,closeMovie,openHome,closeHome,homeSleep,parkAt,tryEnter,toggleWalk,poiList:pois,pollPad,input,allowedAt,constrainCar,computeRoute,newJob,job:()=>job,start:()=>document.getElementById('play').click(),
   buildings:buildings.length,pois:pois.length,npcs:npcs.length,roads:ROADS.length,segs:SEGS.length,streetAt:(x,y)=>nearestStreet(x,y),spawn:DATA.spawn,teleport:(x,y)=>{P.x=x;P.y=y;}};
 </script></body></html>
