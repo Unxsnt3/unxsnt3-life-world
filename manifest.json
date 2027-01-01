@@ -1,9 +1,9 @@
 {
-  "version": "2.5.0",
+  "version": "3.0.4",
   "game_url": "https://raw.githubusercontent.com/Unxsnt3/unxsnt3-life-world/main/game.html",
-  "game_sha256": "33dda5b19bc080a06e6ba97e56f2d9e526f9371ffade7b5d2c371cce21752751",
+  "game_sha256": "a9b9532a506e29a7028cc2bb1958e24c93341ba7e76ff8091c924ba19d2028ad",
   "exe_version": "",
   "exe_url": "",
   "exe_sha256": "",
-  "notes": "v2.5: AAA tow loop fixed. Truck now follows the exact street route segment by segment (waypoint progress guaranteed, no more orbiting/spinning around Walnut/Juniper/Harrison), route cleaning, waypoint-progress watchdog + tow deadline that finishes at the Gulf, smoothed tow heading so car + chase camera stay stable (no rotating camera, no arrival whip), delivery prompt/GPS/car-stuck toast paused while hooked/towing, truck a bit quicker."
+  "notes": "v3.0.4 Spotify Radio Dec 31.10: official Spotify embed dock in game (Today's Top Hits default, paste own playlist/album/track link, keeps playing hidden while driving, synth radio auto-off). Plus Smooth + Road GPS Dec 29.9."
 }
